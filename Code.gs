@@ -14,14 +14,74 @@ var SHEET_NAME_SCORES = "DiemSo";
 var SHEET_NAME_ACCOUNTS = "TaiKhoan";
 var SHEET_NAME_FEEDBACK = "PhanHoi";
 var PRIMARY_TEACHER_EMAIL = "duyban86@gmail.com";
+var DEFAULT_LOCK_MESSAGE = "Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.";
 
 /**
- * HÀM KIỂM TRA EMAIL CÓ PHẢI LÀ GIÁO VIÊN HAY KHÔNG
+ * LẤY DANH SÁCH EMAIL GIÁO VIÊN PHỤ (ĐƯỢC LƯU TRONG SCRIPT PROPERTIES)
+ */
+function getExtraTeacherEmails() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty("EXTRA_TEACHER_EMAILS") || "";
+    return raw.toLowerCase().split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * HÀM KIỂM TRA EMAIL CÓ PHẢI LÀ GIÁO VIÊN HAY KHÔNG (TOÀN QUYỀN)
  */
 function isTeacherEmail(email) {
   if (!email) return false;
   var clean = String(email).trim().toLowerCase();
-  return clean === PRIMARY_TEACHER_EMAIL;
+  if (clean === PRIMARY_TEACHER_EMAIL) return true;
+  var extras = getExtraTeacherEmails();
+  return extras.indexOf(clean) !== -1;
+}
+
+/**
+ * ĐỌC CẤU HÌNH KHÓA NHẬP ĐIỂM (ĐỒNG BỘ TOÀN HỆ THỐNG CHO HỌC SINH)
+ */
+function getLockConfig() {
+  var defaultCfg = {
+    tuan: false,
+    kiemtra: false,
+    nhom: false,
+    message: DEFAULT_LOCK_MESSAGE,
+    updatedAt: "",
+    updatedBy: ""
+  };
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty("LOCK_CONFIG_JSON");
+    if (!raw) return defaultCfg;
+    var parsed = JSON.parse(raw);
+    return {
+      tuan: !!parsed.tuan,
+      kiemtra: !!parsed.kiemtra,
+      nhom: !!parsed.nhom,
+      message: (parsed.message && String(parsed.message).trim()) ? String(parsed.message).trim() : DEFAULT_LOCK_MESSAGE,
+      updatedAt: parsed.updatedAt || "",
+      updatedBy: parsed.updatedBy || ""
+    };
+  } catch (e) {
+    return defaultCfg;
+  }
+}
+
+/**
+ * LƯU CẤU HÌNH KHÓA NHẬP ĐIỂM
+ */
+function saveLockConfig(cfg) {
+  var toSave = {
+    tuan: !!cfg.tuan,
+    kiemtra: !!cfg.kiemtra,
+    nhom: !!cfg.nhom,
+    message: (cfg.message && String(cfg.message).trim()) ? String(cfg.message).trim() : DEFAULT_LOCK_MESSAGE,
+    updatedAt: cfg.updatedAt || new Date().toLocaleString("vi-VN"),
+    updatedBy: cfg.updatedBy || ""
+  };
+  PropertiesService.getScriptProperties().setProperty("LOCK_CONFIG_JSON", JSON.stringify(toSave));
+  return toSave;
 }
 
 /**
@@ -173,6 +233,15 @@ function normalizeScoreValue(rawVal) {
 function doGet(e) {
   try {
     var action = e && e.parameter ? e.parameter.action : "";
+
+    // 0. Trả về nhanh trạng thái khóa nhập điểm hiện hành (Đồng bộ toàn hệ thống)
+    if (action === "get_lock_status") {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        locks: getLockConfig()
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var accSheet = getOrCreateAccountsSheet();
     var lastRow = accSheet.getLastRow();
     var accounts = [];
@@ -421,6 +490,51 @@ function doPost(e) {
     var payload = JSON.parse(e.postData.contents);
     var timestamp = new Date().toLocaleString("vi-VN");
 
+    // TRƯỜNG HỢP: GIÁO VIÊN CẬP NHẬT TRẠNG THÁI KHÓA NHẬP ĐIỂM (CHỈ ÁP DỤNG CHO HỌC SINH)
+    if (payload.action === "update_lock_status") {
+      var reqEmail = String(payload.email || "").trim().toLowerCase();
+      if (!isTeacherEmail(reqEmail)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Từ chối truy cập! Chỉ tài khoản Giáo viên mới có quyền khóa/mở khóa nhập điểm."
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var savedCfg = saveLockConfig({
+        tuan: !!payload.tuan,
+        kiemtra: !!payload.kiemtra,
+        nhom: !!payload.nhom,
+        message: payload.message || DEFAULT_LOCK_MESSAGE,
+        updatedAt: timestamp,
+        updatedBy: reqEmail
+      });
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        locks: savedCfg,
+        message: "Đã đồng bộ trạng thái khóa nhập điểm tới toàn bộ học sinh!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // TRƯỜNG HỢP: GIÁO VIÊN CẬP NHẬT DANH SÁCH EMAIL QUẢN TRỊ PHỤ
+    if (payload.action === "update_teacher_emails") {
+      var reqEmail2 = String(payload.email || "").trim().toLowerCase();
+      if (!isTeacherEmail(reqEmail2)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Chỉ tài khoản Giáo viên mới có quyền cập nhật danh sách email quản trị!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var extraStr = String(payload.extraEmails || "").trim().toLowerCase();
+      PropertiesService.getScriptProperties().setProperty("EXTRA_TEACHER_EMAILS", extraStr);
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "Đã đồng bộ danh sách email Giáo viên quản trị!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     // TRƯỜNG HỢP: HỌC SINH GỬI PHẢN HỒI / THẮC MẮC (ACTION: send_feedback)
     if (payload.action === "send_feedback") {
       var fbSheet = getOrCreateFeedbackSheet();
@@ -536,6 +650,35 @@ function doPost(e) {
     }
 
     var submitterEmail = String(payload.email || "").trim().toLowerCase();
+    var isSubmitterTeacherGlobal = isTeacherEmail(submitterEmail);
+
+    // KIỂM TRA KHÓA NHẬP ĐIỂM TỪ MÁY CHỦ (CHỈ ÁP DỤNG CHO HỌC SINH — GIÁO VIÊN LUÔN CÓ TOÀN QUYỀN)
+    if (!isSubmitterTeacherGlobal) {
+      var lockCfg = getLockConfig();
+      var isGroupSubmission = (payload.students && Array.isArray(payload.students) && payload.students.length > 0);
+      var isWeeklySubmission = (!isGroupSubmission && payload.scoreType === "Điểm cộng theo tuần");
+      var isBlockedByLock = false;
+      var blockedSectionName = "";
+
+      if (isGroupSubmission && lockCfg.nhom) {
+        isBlockedByLock = true;
+        blockedSectionName = "Điểm nhóm";
+      } else if (isWeeklySubmission && lockCfg.tuan) {
+        isBlockedByLock = true;
+        blockedSectionName = "Điểm tuần";
+      } else if (!isGroupSubmission && !isWeeklySubmission && lockCfg.kiemtra) {
+        isBlockedByLock = true;
+        blockedSectionName = "Điểm kiểm tra";
+      }
+
+      if (isBlockedByLock) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          locked: true,
+          message: "Mục " + blockedSectionName + " đang bị Giáo viên khóa đối với Học sinh! " + (lockCfg.message || DEFAULT_LOCK_MESSAGE)
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
 
     // TRƯỜNG HỢP 1: ĐIỂM NHÓM (CÓ THỂ CÓ ĐIỂM RIÊNG TỪNG THÀNH VIÊN)
     if (payload.students && Array.isArray(payload.students) && payload.students.length > 0) {

@@ -148,6 +148,42 @@
 
     </div>
 
+    <!-- THANH ĐIỀU KHIỂN KHÓA NHANH (CHỈ HIỂN THỊ CHO GIÁO VIÊN) -->
+    <div id="teacherQuickLockBar" class="hidden mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950/90 via-slate-900 to-amber-950/50 border border-indigo-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs relative z-20">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <div id="quickLockIconBox" class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex-shrink-0">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
+            <strong id="quickLockStatusTitle" class="text-white font-bold">Quyền nhập điểm Học sinh: Đang mở tất cả</strong>
+            <span id="quickLockSyncBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full font-bold"></span>
+          </div>
+          <p id="quickLockStatusDesc" class="text-[11px] text-slate-300 mt-0.5">Chức năng khóa chỉ áp dụng cho Học sinh • Giáo viên luôn có toàn quyền nhập điểm.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 flex-shrink-0">
+        <button
+          type="button"
+          id="btnQuickLockToggle"
+          onclick="handleQuickLockToggleAll()"
+          class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Khóa Nhập Điểm (HS)</span>
+        </button>
+        <button
+          type="button"
+          onclick="openTeacherModal()"
+          class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Tùy chỉnh & Thông báo</span>
+        </button>
+      </div>
+    </div>
+
     <!-- BANNER YÊU CẦU ĐĂNG NHẬP / LIÊN KẾT DANH TÍNH (NẾU CHƯA THỎA ĐIỀU KIỆN) -->
     <div id="authRequirementBanner" class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-950/80 via-slate-950 to-rose-950/80 border border-amber-500/50 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex items-center gap-3 text-amber-200">
@@ -166,6 +202,27 @@
       >
         <i data-lucide="log-in" class="w-4 h-4"></i>
         <span id="btnAuthReqActionText">Đăng Nhập Google Ngay</span>
+      </button>
+    </div>
+
+    <!-- THÔNG BÁO TOÀN CỤC KHI GIÁO VIÊN KHÓA TOÀN BỘ CHỨC NĂNG NHẬP ĐIỂM (CHỈ HIỂN THỊ CHO HỌC SINH) -->
+    <div id="studentGlobalLockBanner" class="hidden mt-4 p-4 rounded-2xl bg-gradient-to-r from-rose-950/90 via-slate-950 to-amber-950/70 border border-rose-500/60 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm relative z-20">
+      <div class="flex items-start gap-3 text-rose-100">
+        <div class="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex-shrink-0 mt-0.5">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <strong class="text-rose-300 block font-extrabold uppercase tracking-wide">THÔNG BÁO: CHỨC NĂNG NHẬP ĐIỂM ĐANG TẠM KHÓA</strong>
+          <p id="studentGlobalLockMsg" class="text-slate-200 text-xs mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <button 
+        type="button"
+        onclick="switchTab('xemdiem')" 
+        class="flex-shrink-0 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
+      >
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+        <span>Xem Điểm & Phản Hồi</span>
       </button>
     </div>
 
@@ -853,14 +910,18 @@
           </div>
 
           <!-- Danh sách công tắc bật/tắt từng mục -->
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Trạng thái khóa từng mục:</span>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Khóa nhập điểm Học sinh:</span>
+              <span class="text-[10px] font-bold text-amber-300 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-700/60">GV luôn toàn quyền</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Chỉ khóa quyền nhập điểm của Học sinh (đồng bộ tức thì tới mọi thiết bị qua Google Trang tính). Học sinh vẫn xem được điểm cá nhân và gửi phản hồi.</p>
 
-            <!-- Mục 1: Điểm cộng tuần -->
+            <!-- Mục 1: Điểm tuần -->
             <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900/60 border border-slate-800">
               <div class="flex items-center gap-2">
                 <i data-lucide="award" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-xs font-bold text-slate-200">1. Điểm Cộng Tuần</span>
+                <span class="text-xs font-bold text-slate-200">1. Điểm Tuần (Cộng/Trừ)</span>
               </div>
               <button type="button" onclick="toggleSingleLock('tuan')" id="btnLock-tuan" class="px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1">
               </button>
@@ -885,16 +946,45 @@
               <button type="button" onclick="toggleSingleLock('nhom')" id="btnLock-nhom" class="px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1">
               </button>
             </div>
-          </div>
 
-          <!-- Nút tác vụ nhanh: Khóa tất cả / Mở tất cả -->
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setAllLocks(false)" class="py-2 px-3 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
-              🔓 Mở Tất Cả
-            </button>
-            <button type="button" onclick="setAllLocks(true)" class="py-2 px-3 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
-              🔒 Khóa Tất Cả
-            </button>
+            <!-- Nút tác vụ nhanh: Khóa tất cả / Mở tất cả -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="setAllLocks(false)" class="py-2 px-3 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
+                🔓 Mở Tất Cả (HS)
+              </button>
+              <button type="button" onclick="setAllLocks(true)" class="py-2 px-3 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
+                🔒 Khóa Tất Cả (HS)
+              </button>
+            </div>
+
+            <!-- Tùy chỉnh nội dung thông báo hiển thị cho Học sinh khi bị khóa -->
+            <div class="pt-2.5 mt-2 border-t border-slate-800/80 space-y-2">
+              <label class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-400"></i> Thông Báo Hiển Thị Cho Học Sinh Khi Khóa:
+              </label>
+              <div class="flex flex-wrap gap-1">
+                <span onclick="setLockNoticeQuick('Đã hết thời hạn nhập điểm tuần này. Vui lòng chờ thông báo mở lại của Giáo viên.')" class="cursor-pointer text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Hết hạn tuần</span>
+                <span onclick="setLockNoticeQuick('Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.')" class="cursor-pointer text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Đang tổng kết sổ điểm</span>
+                <span onclick="setLockNoticeQuick('Hệ thống tạm khóa nhập điểm để Giáo viên rà soát và đối chiếu dữ liệu.')" class="cursor-pointer text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Rà soát dữ liệu</span>
+              </div>
+              <textarea
+                id="lockNoticeInput"
+                rows="3"
+                placeholder="Nhập lời nhắn hiển thị cho học sinh khi hệ thống khóa..."
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500 leading-relaxed"
+              ></textarea>
+              <button
+                type="button"
+                onclick="saveLockNoticeMessage()"
+                class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                <span>Lưu & Đồng Bộ Thông Báo Khóa</span>
+              </button>
+            </div>
+
+            <!-- Trạng thái đồng bộ máy chủ -->
+            <div id="lockSyncStatusBox" class="hidden text-[11px] text-center py-1.5 px-2.5 rounded-lg font-medium"></div>
           </div>
 
           <!-- CẤU HÌNH EMAIL QUẢN TRỊ VIÊN / GIÁO VIÊN -->
@@ -1055,11 +1145,17 @@
     // Mã PIN Giáo Viên (Mặc định: 123456)
     let teacherPin = localStorage.getItem('app_teacher_pin') || '123456';
 
+    const DEFAULT_LOCK_MESSAGE = "Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.";
+
     let lockStates = {
       tuan: localStorage.getItem('app_lock_tuan') === 'true',
       kiemtra: localStorage.getItem('app_lock_kiemtra') === 'true',
-      nhom: localStorage.getItem('app_lock_nhom') === 'true'
+      nhom: localStorage.getItem('app_lock_nhom') === 'true',
+      message: localStorage.getItem('app_lock_message') || DEFAULT_LOCK_MESSAGE,
+      updatedAt: localStorage.getItem('app_lock_updated_at') || '',
+      updatedBy: localStorage.getItem('app_lock_updated_by') || ''
     };
+    let lastLockFetchTime = 0;
 
     let activeTab = 'tuan';
     let currentNhomClass = '12A08';
@@ -1078,6 +1174,15 @@
       return clean === PRIMARY_TEACHER_EMAIL || customTeacherEmails.includes(clean);
     }
 
+    function escapeHtmlSafe(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       // Đảm bảo dữ liệu học sinh đã tải
       if (typeof STUDENTS_LIST === 'undefined' || !Array.isArray(STUDENTS_LIST)) {
@@ -1090,7 +1195,15 @@
       restoreSavedUserSession();
       initGoogleAuthSDK();
       updateAllLockUI();
+      fetchLockStatus(true);
       lucide.createIcons();
+    });
+
+    // Tự động làm mới trạng thái khóa khi người dùng quay lại tab trình duyệt (giới hạn 15 giây/lần)
+    window.addEventListener('focus', () => {
+      if (Date.now() - lastLockFetchTime > 15000) {
+        fetchLockStatus(true);
+      }
     });
 
     // =========================================================================
@@ -1537,15 +1650,182 @@
     }
 
     // =========================================================================
-    // 2. QUẢN LÝ KHÓA & BẢNG ĐIỀU KHIỂN GIÁO VIÊN
+    // 2. QUẢN LÝ KHÓA ĐỒNG BỘ MÁY CHỦ & BẢNG ĐIỀU KHIỂN GIÁO VIÊN
+    //    (CHỈ KHÓA HỌC SINH — GIÁO VIÊN LUÔN CÓ TOÀN QUYỀN NHẬP ĐIỂM)
     // =========================================================================
+    function persistLockStatesLocal() {
+      localStorage.setItem('app_lock_tuan', String(!!lockStates.tuan));
+      localStorage.setItem('app_lock_kiemtra', String(!!lockStates.kiemtra));
+      localStorage.setItem('app_lock_nhom', String(!!lockStates.nhom));
+      localStorage.setItem('app_lock_message', lockStates.message || DEFAULT_LOCK_MESSAGE);
+      if (lockStates.updatedAt) localStorage.setItem('app_lock_updated_at', lockStates.updatedAt);
+      if (lockStates.updatedBy) localStorage.setItem('app_lock_updated_by', lockStates.updatedBy);
+    }
+
+    async function fetchLockStatus(silent = true) {
+      try {
+        lastLockFetchTime = Date.now();
+        const res = await fetch(`${getScriptUrl()}?action=get_lock_status&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === 'success' && data.locks) {
+          lockStates.tuan = !!data.locks.tuan;
+          lockStates.kiemtra = !!data.locks.kiemtra;
+          lockStates.nhom = !!data.locks.nhom;
+          lockStates.message = (data.locks.message && String(data.locks.message).trim())
+            ? String(data.locks.message).trim()
+            : DEFAULT_LOCK_MESSAGE;
+          lockStates.updatedAt = data.locks.updatedAt || '';
+          lockStates.updatedBy = data.locks.updatedBy || '';
+          persistLockStatesLocal();
+          updateAllLockUI();
+        }
+      } catch (err) {
+        if (!silent) {
+          console.warn("Không thể tải trạng thái khóa từ máy chủ:", err);
+        }
+      }
+    }
+
+    function setLockSyncIndicator(type, text) {
+      const box = document.getElementById('lockSyncStatusBox');
+      const quickBadge = document.getElementById('quickLockSyncBadge');
+      const classMap = {
+        loading: 'bg-indigo-950/90 text-indigo-300 border border-indigo-700/70',
+        success: 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/70',
+        error: 'bg-rose-950/90 text-rose-300 border border-rose-700/70'
+      };
+      if (box) {
+        box.classList.remove('hidden');
+        box.className = `text-[11px] text-center py-1.5 px-2.5 rounded-lg font-medium ${classMap[type] || classMap.loading}`;
+        box.innerText = text;
+      }
+      if (quickBadge) {
+        quickBadge.classList.remove('hidden');
+        quickBadge.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${classMap[type] || classMap.loading}`;
+        quickBadge.innerText = text;
+        if (type === 'success') {
+          setTimeout(() => {
+            if (quickBadge) quickBadge.classList.add('hidden');
+          }, 3500);
+        }
+      }
+    }
+
+    async function syncLockStatusToServer() {
+      if (!currentUser || !isTeacherUser(currentUser.email)) {
+        setLockSyncIndicator('error', '⚠️ Cần đăng nhập tài khoản Google Giáo viên để đồng bộ lên máy chủ!');
+        return false;
+      }
+
+      setLockSyncIndicator('loading', '⏳ Đang đồng bộ trạng thái khóa lên máy chủ...');
+      const payload = {
+        action: 'update_lock_status',
+        email: currentUser.email,
+        tuan: !!lockStates.tuan,
+        kiemtra: !!lockStates.kiemtra,
+        nhom: !!lockStates.nhom,
+        message: lockStates.message || DEFAULT_LOCK_MESSAGE
+      };
+
+      try {
+        await fetch(getScriptUrl(), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        setLockSyncIndicator('success', '✅ Đã đồng bộ trạng thái khóa tới toàn bộ học sinh!');
+        setTimeout(() => fetchLockStatus(true), 800);
+        return true;
+      } catch (err) {
+        setLockSyncIndicator('error', '❌ Lỗi mạng khi đồng bộ trạng thái khóa. Vui lòng thử lại!');
+        return false;
+      }
+    }
+
     function updateAllLockUI() {
-      const isTeacher = currentUser && isTeacherUser(currentUser.email);
+      const isTeacher = !!(currentUser && isTeacherUser(currentUser.email));
       const isAuthBlocked = !isTeacher && (!currentUser || !boundStudent);
 
+      const sectionNames = {
+        tuan: 'MỤC 1 (ĐIỂM TUẦN)',
+        kiemtra: 'MỤC 2 (ĐIỂM KIỂM TRA)',
+        nhom: 'MỤC 3 (ĐIỂM NHÓM)'
+      };
+
+      const safeLockMsg = escapeHtmlSafe(lockStates.message || DEFAULT_LOCK_MESSAGE);
+      const lockedCount = ['tuan', 'kiemtra', 'nhom'].filter(k => !!lockStates[k]).length;
+      const allLocked = lockedCount === 3;
+
+      // 1. Thanh điều khiển khóa nhanh (CHỈ HIỂN THỊ CHO GIÁO VIÊN)
+      const quickBar = document.getElementById('teacherQuickLockBar');
+      if (quickBar) {
+        if (isTeacher) {
+          quickBar.classList.remove('hidden');
+          const iconBox = document.getElementById('quickLockIconBox');
+          const statusTitle = document.getElementById('quickLockStatusTitle');
+          const statusDesc = document.getElementById('quickLockStatusDesc');
+          const toggleBtn = document.getElementById('btnQuickLockToggle');
+
+          if (allLocked) {
+            if (iconBox) {
+              iconBox.className = 'p-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex-shrink-0';
+              iconBox.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i>`;
+            }
+            if (statusTitle) statusTitle.innerHTML = `<span class="text-rose-300">Đang KHÓA toàn bộ nhập điểm của Học sinh (3/3 mục)</span>`;
+            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền nhập điểm bình thường</strong> • Học sinh chỉ xem được điểm & gửi phản hồi.`;
+            if (toggleBtn) {
+              toggleBtn.className = 'px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Mở Khóa Nhập Điểm (HS)</span>`;
+            }
+          } else if (lockedCount > 0) {
+            if (iconBox) {
+              iconBox.className = 'p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex-shrink-0';
+              iconBox.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i>`;
+            }
+            if (statusTitle) statusTitle.innerHTML = `<span class="text-amber-300">Đang khóa ${lockedCount}/3 mục nhập điểm của Học sinh</span>`;
+            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền nhập điểm tất cả các mục</strong>.`;
+            if (toggleBtn) {
+              toggleBtn.className = 'px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Khóa Toàn Bộ (HS)</span>`;
+            }
+          } else {
+            if (iconBox) {
+              iconBox.className = 'p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex-shrink-0';
+              iconBox.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i>`;
+            }
+            if (statusTitle) statusTitle.innerHTML = `<span class="text-emerald-300">Học sinh đang được MỞ nhập điểm (3/3 mục)</span>`;
+            if (statusDesc) statusDesc.innerHTML = `Bấm nút bên cạnh để khóa nhanh nhập điểm của Học sinh bất cứ lúc nào (Giáo viên vẫn toàn quyền).`;
+            if (toggleBtn) {
+              toggleBtn.className = 'px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Khóa Nhập Điểm (HS)</span>`;
+            }
+          }
+        } else {
+          quickBar.classList.add('hidden');
+        }
+      }
+
+      // 2. Banner thông báo toàn cục cho Học sinh khi Giáo viên khóa cả 3 mục nhập điểm
+      const studentGlobalBanner = document.getElementById('studentGlobalLockBanner');
+      const studentGlobalMsg = document.getElementById('studentGlobalLockMsg');
+      if (studentGlobalBanner) {
+        if (!isTeacher && allLocked) {
+          studentGlobalBanner.classList.remove('hidden');
+          if (studentGlobalMsg) {
+            studentGlobalMsg.innerHTML = `${safeLockMsg}${lockStates.updatedAt ? `<span class="block text-[10px] text-rose-300/80 mt-1 font-mono">Cập nhật lúc: ${escapeHtmlSafe(lockStates.updatedAt)}</span>` : ''}`;
+          }
+        } else {
+          studentGlobalBanner.classList.add('hidden');
+        }
+      }
+
+      // 3. Cập nhật từng mục (tuan, kiemtra, nhom)
       ['tuan', 'kiemtra', 'nhom'].forEach(key => {
-        const isLockedByTeacher = lockStates[key];
-        const isEffectivelyLocked = isLockedByTeacher || isAuthBlocked;
+        const isLockedByTeacher = !!lockStates[key];
+        // QUAN TRỌNG: Khóa CHỈ ÁP DỤNG CHO HỌC SINH — Giáo viên KHÔNG BAO GIỜ bị khóa!
+        const isEffectivelyLocked = !isTeacher && (isLockedByTeacher || isAuthBlocked);
 
         const wrapper = document.getElementById(`wrapper-${key}`);
         const banner = document.getElementById(`lockBanner-${key}`);
@@ -1555,8 +1835,49 @@
         const modalToggleBtn = document.getElementById(`btnLock-${key}`);
 
         if (isLockedByTeacher) {
-          if (banner) banner.classList.remove('hidden');
-          if (tabLockIcon) tabLockIcon.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5 text-rose-400"></i>`;
+          if (banner) {
+            banner.classList.remove('hidden');
+            if (isTeacher) {
+              // Hiển thị thanh trạng thái nhẹ nhàng cho Giáo viên biết mục này đang khóa với HS nhưng GV vẫn nhập bình thường
+              banner.className = 'mb-4 p-3.5 rounded-2xl bg-amber-950/50 border border-amber-500/50 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-left';
+              banner.innerHTML = `
+                <div class="flex items-center gap-2.5 text-amber-200 text-xs">
+                  <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 flex-shrink-0">
+                    <i data-lucide="crown" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <strong class="text-amber-300 block">${sectionNames[key]} ĐANG KHÓA ĐỐI VỚI HỌC SINH</strong>
+                    <span class="text-slate-300 text-[11px]">Giáo viên vẫn có toàn quyền nhập điểm bình thường ở biểu mẫu bên dưới.</span>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleSingleLock('${key}')" class="flex-shrink-0 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold transition flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                  <span>Mở khóa cho HS</span>
+                </button>
+              `;
+            } else {
+              // Hiển thị thông báo khóa trang trọng, rõ ràng cho Học sinh
+              banner.className = 'mb-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-rose-950/90 via-slate-950 to-rose-950/70 border border-rose-500/60 shadow-lg text-center space-y-2.5';
+              banner.innerHTML = `
+                <div class="flex items-center justify-center gap-2 text-rose-300 font-extrabold text-sm">
+                  <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
+                  <span>${sectionNames[key]} ĐANG TẠM KHÓA ĐỐI VỚI HỌC SINH</span>
+                </div>
+                <p class="text-xs text-slate-200 max-w-xl mx-auto leading-relaxed">${safeLockMsg}</p>
+                <div class="pt-1 flex justify-center">
+                  <button type="button" onclick="switchTab('xemdiem')" class="px-3.5 py-1.5 bg-sky-600/90 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                    <span>Chuyển sang Xem Điểm Cá Nhân & Phản Hồi</span>
+                  </button>
+                </div>
+              `;
+            }
+          }
+          if (tabLockIcon) {
+            tabLockIcon.innerHTML = isTeacher
+              ? `<i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400" title="Đang khóa với Học sinh (GV vẫn toàn quyền)"></i>`
+              : `<i data-lucide="lock" class="w-3.5 h-3.5 text-rose-400"></i>`;
+          }
         } else {
           if (banner) banner.classList.add('hidden');
           if (tabLockIcon) {
@@ -1575,10 +1896,10 @@
 
         if (form) {
           if (isEffectivelyLocked) {
-            form.classList.add('opacity-40', 'pointer-events-none');
+            form.classList.add('opacity-40', 'pointer-events-none', 'select-none');
             if (btnSubmit) btnSubmit.disabled = true;
           } else {
-            form.classList.remove('opacity-40', 'pointer-events-none');
+            form.classList.remove('opacity-40', 'pointer-events-none', 'select-none');
             if (btnSubmit) btnSubmit.disabled = false;
           }
         }
@@ -1586,15 +1907,29 @@
         if (modalToggleBtn) {
           if (isLockedByTeacher) {
             modalToggleBtn.className = "px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white cursor-pointer";
-            modalToggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Đang Khóa`;
+            modalToggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Đang Khóa HS`;
           } else {
             modalToggleBtn.className = "px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer";
-            modalToggleBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Đang Mở`;
+            modalToggleBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Đang Mở HS`;
           }
         }
       });
 
+      const noticeInput = document.getElementById('lockNoticeInput');
+      if (noticeInput && document.activeElement !== noticeInput) {
+        noticeInput.value = lockStates.message || DEFAULT_LOCK_MESSAGE;
+      }
+
       lucide.createIcons();
+    }
+
+    function verifyTeacherForGlobalLock() {
+      if (currentUser && isTeacherUser(currentUser.email)) {
+        return true;
+      }
+      alert("Để khóa/mở khóa nhập điểm đồng bộ cho toàn bộ học sinh, Thầy/Cô vui lòng Đăng nhập bằng tài khoản Google Giáo viên trước!");
+      triggerGoogleLogin();
+      return false;
     }
 
     function verifyTeacherPin() {
@@ -1623,20 +1958,51 @@
       alert("🎉 Đã đặt lại mã PIN Giáo viên về mặc định: 123456");
     }
 
-    function toggleSingleLock(key) {
-      if (!verifyTeacherPin()) return;
+    async function toggleSingleLock(key) {
+      if (!verifyTeacherForGlobalLock()) return;
       lockStates[key] = !lockStates[key];
-      localStorage.setItem(`app_lock_${key}`, lockStates[key]);
+      const noticeInput = document.getElementById('lockNoticeInput');
+      if (noticeInput && noticeInput.value.trim()) {
+        lockStates.message = noticeInput.value.trim();
+      }
+      persistLockStatesLocal();
       updateAllLockUI();
+      await syncLockStatusToServer();
     }
 
-    function setAllLocks(lockValue) {
-      if (!verifyTeacherPin()) return;
+    async function setAllLocks(lockValue) {
+      if (!verifyTeacherForGlobalLock()) return;
       ['tuan', 'kiemtra', 'nhom'].forEach(key => {
-        lockStates[key] = lockValue;
-        localStorage.setItem(`app_lock_${key}`, lockValue);
+        lockStates[key] = !!lockValue;
       });
+      const noticeInput = document.getElementById('lockNoticeInput');
+      if (noticeInput && noticeInput.value.trim()) {
+        lockStates.message = noticeInput.value.trim();
+      }
+      persistLockStatesLocal();
       updateAllLockUI();
+      await syncLockStatusToServer();
+    }
+
+    async function handleQuickLockToggleAll() {
+      if (!verifyTeacherForGlobalLock()) return;
+      const allLocked = !!(lockStates.tuan && lockStates.kiemtra && lockStates.nhom);
+      await setAllLocks(!allLocked);
+    }
+
+    function setLockNoticeQuick(text) {
+      const el = document.getElementById('lockNoticeInput');
+      if (el) el.value = text;
+    }
+
+    async function saveLockNoticeMessage() {
+      if (!verifyTeacherForGlobalLock()) return;
+      const el = document.getElementById('lockNoticeInput');
+      const newMsg = (el ? el.value : '').trim() || DEFAULT_LOCK_MESSAGE;
+      lockStates.message = newMsg;
+      persistLockStatesLocal();
+      updateAllLockUI();
+      await syncLockStatusToServer();
     }
 
     function toggleChangePinSection() {
@@ -1704,13 +2070,29 @@
       document.getElementById('customTeacherEmailsInput').value = localStorage.getItem('app_teacher_emails') || '';
     }
 
-    function handleSaveTeacherEmails() {
+    async function handleSaveTeacherEmails() {
       if (!verifyTeacherPin()) return;
       const emails = document.getElementById('customTeacherEmailsInput').value.trim();
       localStorage.setItem('app_teacher_emails', emails);
+      if (currentUser && isTeacherUser(currentUser.email)) {
+        try {
+          await fetch(getScriptUrl(), {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'update_teacher_emails',
+              email: currentUser.email,
+              extraEmails: emails
+            })
+          });
+        } catch (e) {
+          console.warn('Không thể đồng bộ email quản trị phụ:', e);
+        }
+      }
       toggleTeacherEmailSection();
       updateAuthUI();
-      alert("🎉 Đã lưu danh sách email quản trị viên thành công!");
+      alert("🎉 Đã lưu và đồng bộ danh sách email quản trị viên thành công!");
     }
 
     function toggleGoogleConfigSection() {
@@ -1753,7 +2135,12 @@
       if (scriptInput) scriptInput.value = getScriptUrl();
       const googleInput = document.getElementById('googleClientIdInput');
       if (googleInput) googleInput.value = getGoogleClientId();
+      const noticeInput = document.getElementById('lockNoticeInput');
+      if (noticeInput) noticeInput.value = lockStates.message || DEFAULT_LOCK_MESSAGE;
+      const syncBox = document.getElementById('lockSyncStatusBox');
+      if (syncBox) syncBox.classList.add('hidden');
       updateAllLockUI();
+      fetchLockStatus(true);
       document.getElementById('teacherModal').classList.remove('hidden');
       document.getElementById('teacherModal').classList.add('flex');
       lucide.createIcons();
@@ -2082,10 +2469,19 @@
         return;
       }
 
+      // Kiểm tra trạng thái khóa (CHỈ ÁP DỤNG CHO HỌC SINH — GIÁO VIÊN LUÔN CÓ TOÀN QUYỀN)
       const lockKey = scoreType === 'Điểm cộng theo tuần' ? 'tuan' : 'kiemtra';
-      if (lockStates[lockKey]) {
-        showModal(false, "Mục Này Đang Khóa", `Giáo viên đang tạm khóa mục "${scoreType}". Không thể gửi dữ liệu.`);
-        return;
+      if (!isTeacher) {
+        await fetchLockStatus(true);
+        if (lockStates[lockKey]) {
+          const safeMsg = escapeHtmlSafe(lockStates.message || DEFAULT_LOCK_MESSAGE);
+          showModal(
+            false,
+            "Chức Năng Nhập Điểm Đang Khóa",
+            `Mục <strong>"${scoreType}"</strong> hiện đang tạm khóa đối với Học sinh.<br><br><div class="p-3 rounded-xl bg-slate-950 border border-rose-500/40 text-xs text-rose-200 leading-relaxed text-left">${safeMsg}</div><br><span class="text-xs text-sky-300">👉 Em vẫn có thể chuyển sang mục <strong>4. Xem Điểm Cá Nhân</strong> để tra cứu điểm và gửi phản hồi cho Giáo viên.</span>`
+          );
+          return;
+        }
       }
 
       let prefix = scoreType === 'Điểm cộng theo tuần' ? 'tuan' : 'kt';
@@ -2243,9 +2639,18 @@
         return;
       }
 
-      if (lockStates.nhom) {
-        showModal(false, "Mục Điểm Nhóm Đang Khóa", "Giáo viên đang tạm khóa mục Điểm nhóm.");
-        return;
+      // Kiểm tra trạng thái khóa (CHỈ ÁP DỤNG CHO HỌC SINH — GIÁO VIÊN LUÔN CÓ TOÀN QUYỀN)
+      if (!isTeacher) {
+        await fetchLockStatus(true);
+        if (lockStates.nhom) {
+          const safeMsg = escapeHtmlSafe(lockStates.message || DEFAULT_LOCK_MESSAGE);
+          showModal(
+            false,
+            "Mục Điểm Nhóm Đang Khóa",
+            `Mục <strong>"Điểm nhóm"</strong> hiện đang tạm khóa đối với Học sinh.<br><br><div class="p-3 rounded-xl bg-slate-950 border border-rose-500/40 text-xs text-rose-200 leading-relaxed text-left">${safeMsg}</div><br><span class="text-xs text-sky-300">👉 Em vẫn có thể chuyển sang mục <strong>4. Xem Điểm Cá Nhân</strong> để tra cứu điểm và gửi phản hồi cho Giáo viên.</span>`
+          );
+          return;
+        }
       }
 
       const scoreInputs = Array.from(document.querySelectorAll('.member-score-input'));
