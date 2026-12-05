@@ -168,10 +168,19 @@
           type="button"
           id="btnQuickLockToggle"
           onclick="handleQuickLockToggleAll()"
-          class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
+          class="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
         >
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>Khóa Nhập Điểm (HS)</span>
+        </button>
+        <button
+          type="button"
+          id="btnQuickCrossCheckToggle"
+          onclick="toggleSingleLock('kiemtracheo')"
+          class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-slate-950 font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+          <span>Mở KT Chéo (HS)</span>
         </button>
         <button
           type="button"
@@ -179,7 +188,7 @@
           class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
         >
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-400"></i>
-          <span>Tùy chỉnh & Thông báo</span>
+          <span>Tùy chỉnh</span>
         </button>
       </div>
     </div>
@@ -227,45 +236,55 @@
     </div>
 
     <!-- Tabs chọn loại điểm -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-950/80 rounded-2xl border border-slate-800 mt-5 relative z-10">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 bg-slate-950/80 rounded-2xl border border-slate-800 mt-5 relative z-10">
       <button 
         onclick="switchTab('tuan')" 
         id="tabBtn-tuan" 
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-indigo-600 text-white shadow-md shadow-indigo-600/30 cursor-pointer"
+        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-indigo-600 text-white shadow-md shadow-indigo-600/30 cursor-pointer"
       >
         <span id="tabLockIcon-tuan"><i data-lucide="award" class="w-4 h-4"></i></span>
-        <span class="hidden md:inline">1. Điểm Tuần (Cộng/Trừ)</span>
-        <span class="md:hidden">Điểm Tuần</span>
+        <span class="hidden lg:inline">1. Điểm Tuần</span>
+        <span class="lg:hidden">Điểm Tuần</span>
       </button>
 
       <button 
         onclick="switchTab('kiemtra')" 
         id="tabBtn-kiemtra" 
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
+        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
       >
         <span id="tabLockIcon-kiemtra"><i data-lucide="file-check" class="w-4 h-4"></i></span>
-        <span class="hidden md:inline">2. Điểm Kiểm Tra</span>
-        <span class="md:hidden">Kiểm Tra</span>
+        <span class="hidden lg:inline">2. Điểm Kiểm Tra</span>
+        <span class="lg:hidden">Kiểm Tra</span>
       </button>
 
       <button 
         onclick="switchTab('nhom')" 
         id="tabBtn-nhom" 
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
+        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
       >
         <span id="tabLockIcon-nhom"><i data-lucide="users-2" class="w-4 h-4"></i></span>
-        <span class="hidden md:inline">3. Điểm Nhóm</span>
-        <span class="md:hidden">Điểm Nhóm</span>
+        <span class="hidden lg:inline">3. Điểm Nhóm</span>
+        <span class="lg:hidden">Điểm Nhóm</span>
       </button>
 
       <button 
         onclick="switchTab('xemdiem')" 
         id="tabBtn-xemdiem" 
-        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
+        class="tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
       >
         <span id="tabLockIcon-xemdiem"><i data-lucide="user-check" class="w-4 h-4"></i></span>
-        <span class="hidden md:inline">4. Điểm Của Tôi</span>
-        <span class="md:hidden">Điểm Của Tôi</span>
+        <span class="hidden lg:inline">4. Điểm Của Tôi</span>
+        <span class="lg:hidden">Điểm Của Tôi</span>
+      </button>
+
+      <button 
+        onclick="switchTab('kiemtracheo')" 
+        id="tabBtn-kiemtracheo" 
+        class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer"
+      >
+        <span id="tabLockIcon-kiemtracheo"><i data-lucide="clipboard-check" class="w-4 h-4"></i></span>
+        <span class="hidden lg:inline">5. Kiểm Tra Chéo</span>
+        <span class="lg:hidden">KT Chéo</span>
       </button>
     </div>
 
@@ -792,6 +811,234 @@
       </div>
       <!-- HẾT TAB 4 -->
 
+      <!-- ============================================== -->
+      <!-- TAB 5: KIỂM TRA CHÉO & RÀ SOÁT ĐIỂM CỘNG KHÁCH QUAN -->
+      <!-- ============================================== -->
+      <div id="wrapper-kiemtracheo" class="tab-wrapper hidden">
+        <div id="lockBanner-kiemtracheo" class="hidden mb-4"></div>
+
+        <!-- Hướng dẫn nguyên tắc kiểm tra chéo mù -->
+        <div class="mb-4 p-3.5 bg-gradient-to-r from-amber-950/60 via-slate-950 to-orange-950/50 border border-amber-500/40 rounded-2xl flex items-start gap-2.5 text-xs text-amber-200/95">
+          <i data-lucide="eye-off" class="w-4 h-4 flex-shrink-0 text-amber-400 mt-0.5"></i>
+          <div class="leading-relaxed">
+            <strong class="text-amber-300">Nguyên tắc kiểm tra chéo khách quan:</strong> Đếm trực tiếp số điểm cộng thực tế có minh chứng trên vở/phiếu của bạn và nhập vào bên dưới. Hệ thống <strong>không hiển thị điểm bạn đã khai</strong> để đảm bảo khách quan và sẽ tự động đối chiếu tại bảng tổng hợp của Giáo viên.
+          </div>
+        </div>
+
+        <form id="formKiemTraCheo" class="tab-content space-y-5" onsubmit="handleCrossCheckSubmit(event)">
+          <!-- Bước 1: Chọn phạm vi rà soát (Theo đợt hoặc Theo tuần) -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="calendar-range" class="w-4 h-4 text-amber-400"></i> 1. Phạm Vi Rà Soát Điểm Cộng *
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="btnScopeDot"
+                onclick="setCrossCheckScope('Tổng hợp đợt')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-amber-600 text-slate-950 border-amber-400 shadow-md flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Tổng hợp theo đợt</span>
+              </button>
+              <button
+                type="button"
+                id="btnScopeTuan"
+                onclick="setCrossCheckScope('Theo tuần')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                <span>Theo tuần cụ thể</span>
+              </button>
+            </div>
+            <input type="hidden" id="ccScopeType" value="Tổng hợp đợt" />
+
+            <!-- Vùng chọn Đợt -->
+            <div id="ccDotBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Chọn Đợt Rà Soát:</label>
+                <select id="ccDotSelect" onchange="handleCcDotChange(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-xs sm:text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                  <option value="Tổng hợp Đợt 1">Tổng hợp Đợt 1</option>
+                  <option value="Tổng hợp Giữa học kỳ I">Tổng hợp Giữa học kỳ I</option>
+                  <option value="Tổng hợp Cuối học kỳ I">Tổng hợp Cuối học kỳ I</option>
+                  <option value="Tổng hợp Đợt 2">Tổng hợp Đợt 2</option>
+                  <option value="Tổng hợp Giữa học kỳ II">Tổng hợp Giữa học kỳ II</option>
+                  <option value="Tổng hợp Cuối học kỳ II">Tổng hợp Cuối học kỳ II</option>
+                  <option value="custom">Tự nhập tên đợt khác...</option>
+                </select>
+              </div>
+              <div id="ccCustomDotWrapper" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nhập tên đợt tùy chỉnh:</label>
+                <input
+                  type="text"
+                  id="ccCustomDotInput"
+                  placeholder="VD: Rà soát tháng 11..."
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Vùng chọn Tuần -->
+            <div id="ccWeekBox" class="hidden pt-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Chọn Tuần Học Cần Rà Soát:</label>
+              <select id="ccWeekSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs sm:text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </select>
+            </div>
+          </div>
+
+          <!-- Bước 2: Chọn bạn cùng lớp được kiểm tra -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-4 h-4 text-amber-400"></i> 2. Học Sinh Được Kiểm Tra (Cùng Lớp) *
+              </label>
+              <span id="ccClassLockInfo" class="text-[10px] bg-slate-900 text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-700/50">
+                Chỉ chọn bạn cùng lớp (trừ bản thân)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Chọn Lớp (Khóa cố định theo lớp HS; GV chọn tự do) -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Lớp:</label>
+                <select id="ccClassSelect" onchange="populateCrossCheckStudents()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-amber-300 font-bold text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed">
+                  <option value="10A01">Lớp 10A01</option>
+                  <option value="10A17">Lớp 10A17</option>
+                  <option value="10A18">Lớp 10A18</option>
+                  <option value="12A08">Lớp 12A08</option>
+                  <option value="12A13">Lớp 12A13</option>
+                  <option value="12A21">Lớp 12A21</option>
+                </select>
+              </div>
+
+              <!-- Ô lọc nhanh tên/STT -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tìm nhanh theo STT hoặc Tên:</label>
+                <input
+                  type="text"
+                  id="ccTargetFilter"
+                  oninput="populateCrossCheckStudents()"
+                  placeholder="Gõ số thứ tự hoặc tên bạn..."
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+
+              <!-- Danh sách chọn học sinh -->
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Chọn Bạn Được Kiểm Tra *:</label>
+                <select id="ccTargetStudentSelect" required class="w-full bg-slate-900 border border-amber-500/50 rounded-xl px-3 py-2.5 text-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                  <option value="">-- Chọn tên bạn cùng lớp --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bước 3: Điểm thực tế đếm được & Tình trạng minh chứng -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-2 flex items-center gap-1.5">
+                <i data-lucide="calculator" class="w-4 h-4 text-amber-400"></i> 3. Số Điểm Cộng Thực Tế Đếm Được Trên Minh Chứng *
+              </label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  type="text"
+                  id="ccActualScore"
+                  inputmode="text"
+                  placeholder="VD: 0 hoặc 1,5 hoặc 12..."
+                  oninput="validateCrossCheckScoreRealtime(this.value)"
+                  required
+                  class="w-full sm:w-64 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-black text-base focus:ring-2 focus:ring-amber-500 focus:outline-none transition"
+                />
+                <span class="text-xs text-slate-400 font-medium">
+                  Chấp nhận cả <strong class="text-white">0</strong> (nếu không có điểm) • Dùng <strong class="text-rose-300">dấu phẩy (,)</strong> cho số thập phân
+                </span>
+              </div>
+              <div id="ccScoreLiveAlert" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-xs text-rose-200 font-medium flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 flex-shrink-0"></i>
+                <span id="ccScoreLiveAlertText"></span>
+              </div>
+            </div>
+
+            <!-- Tình trạng minh chứng thực tế -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Tình Trạng Minh Chứng Thực Tế:</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-emerald-700/50 hover:border-emerald-500 transition text-xs text-slate-200">
+                  <input type="radio" name="ccEvidenceStatus" value="Minh chứng đầy đủ, rõ ràng" checked class="accent-emerald-500" />
+                  <span class="font-semibold text-emerald-300">Đầy đủ, rõ ràng</span>
+                </label>
+                <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-amber-700/50 hover:border-amber-500 transition text-xs text-slate-200">
+                  <input type="radio" name="ccEvidenceStatus" value="Minh chứng chưa rõ / có dấu hiệu tẩy xóa" class="accent-amber-500" />
+                  <span class="font-semibold text-amber-300">Chưa rõ / tẩy xóa</span>
+                </label>
+                <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-rose-700/50 hover:border-rose-500 transition text-xs text-slate-200">
+                  <input type="radio" name="ccEvidenceStatus" value="Không có minh chứng / Quên mang sổ vở" class="accent-rose-500" />
+                  <span class="font-semibold text-rose-300">Không có / Quên vở</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bước 4: Ảnh chụp minh chứng (Tùy chọn, tự nén gọn nhẹ) -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4 text-amber-400"></i> 4. Ảnh Chụp Minh Chứng / Bảng Kết Quả Rà Soát <span class="text-[11px] font-normal text-slate-400">(Tùy chọn)</span>
+              </label>
+              <span id="ccImageSizeBadge" class="hidden text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-700/60 font-mono font-bold"></span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Có thể chụp 1 ảnh trang kết quả tổng hợp sau khi rà soát. Ảnh sẽ tự động nén gọn và lưu bảo mật trong Kho học liệu số riêng của Giáo viên.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3.5 py-2 bg-amber-600/90 hover:bg-amber-500 text-slate-950 font-bold rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-md">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>Chụp Ảnh Minh Chứng</span>
+                <input type="file" id="ccEvidenceCameraInput" accept="image/*" capture="environment" onchange="handleCrossCheckImageSelect(event)" class="hidden" />
+              </label>
+              <label class="cursor-pointer px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold rounded-xl text-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="image" class="w-4 h-4 text-amber-400"></i>
+                <span>Chọn Ảnh Từ Thư Viện</span>
+                <input type="file" id="ccEvidenceGalleryInput" accept="image/*" onchange="handleCrossCheckImageSelect(event)" class="hidden" />
+              </label>
+              <button type="button" id="btnRemoveCcImage" onclick="clearCrossCheckImage()" class="hidden px-3 py-2 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/70 rounded-xl text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Xóa ảnh</span>
+              </button>
+            </div>
+
+            <!-- Khung xem trước ảnh đã nén -->
+            <div id="ccImagePreviewBox" class="hidden pt-1">
+              <img id="ccImagePreviewEl" src="" alt="Ảnh minh chứng kiểm tra chéo" class="max-h-52 rounded-xl border border-amber-500/40 shadow-lg object-contain bg-slate-900" />
+            </div>
+          </div>
+
+          <!-- Ghi chú rà soát -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ghi Chú Rà Soát (Nếu Có)</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span onclick="setNoteQuick('cc', 'Đã đếm đủ dấu tích và chữ ký xác nhận của Giáo viên')" class="cursor-pointer text-[11px] bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/60">Đủ chữ ký xác nhận</span>
+              <span onclick="setNoteQuick('cc', 'Chụp ảnh bảng kết quả tổng hợp sau rà soát')" class="cursor-pointer text-[11px] bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/60">Kèm bảng tổng hợp</span>
+              <span onclick="setNoteQuick('cc', 'Thiếu chữ ký xác nhận ở một số mục')" class="cursor-pointer text-[11px] bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/60">Thiếu chữ ký xác nhận</span>
+              <span onclick="setNoteQuick('cc', 'Bạn quên mang sổ/vở ghi điểm cộng')" class="cursor-pointer text-[11px] bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/60">Quên mang sổ vở</span>
+            </div>
+            <input
+              type="text"
+              id="ccNote"
+              placeholder="VD: Chỉ có 3 dấu tích hợp lệ trong vở, thiếu chữ ký tuần 4..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white placeholder-slate-500 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm"
+            />
+          </div>
+
+          <button type="submit" id="btnSubmitCrossCheck" class="submit-btn w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-[0.99] text-slate-950 font-black py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-900/40 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            <span>Gửi Kết Quả Kiểm Tra Chéo</span>
+          </button>
+        </form>
+      </div>
+      <!-- HẾT TAB 5 -->
+
     </div>
 
     <!-- Lịch sử vừa nhập gần đây -->
@@ -947,13 +1194,26 @@
               </button>
             </div>
 
-            <!-- Nút tác vụ nhanh: Khóa tất cả / Mở tất cả -->
+            <!-- Mục 5: Kiểm tra chéo (Độc lập với 3 mục nhập điểm) -->
+            <div class="flex items-center justify-between p-2 rounded-xl bg-amber-950/30 border border-amber-700/50">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-400"></i>
+                <div>
+                  <span class="text-xs font-bold text-amber-200 block">5. Kiểm Tra Chéo (Rà soát)</span>
+                  <span class="text-[10px] text-slate-400">Bật/tắt độc lập khi tổ chức rà soát trên lớp</span>
+                </div>
+              </div>
+              <button type="button" onclick="toggleSingleLock('kiemtracheo')" id="btnLock-kiemtracheo" class="px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1">
+              </button>
+            </div>
+
+            <!-- Nút tác vụ nhanh: Khóa tất cả / Mở tất cả (cho 3 mục nhập điểm) -->
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button type="button" onclick="setAllLocks(false)" class="py-2 px-3 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
-                🔓 Mở Tất Cả (HS)
+                🔓 Mở 3 Mục Điểm (HS)
               </button>
               <button type="button" onclick="setAllLocks(true)" class="py-2 px-3 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-xl text-xs font-bold transition cursor-pointer">
-                🔒 Khóa Tất Cả (HS)
+                🔒 Khóa 3 Mục Điểm (HS)
               </button>
             </div>
 
@@ -1151,11 +1411,13 @@
       tuan: localStorage.getItem('app_lock_tuan') === 'true',
       kiemtra: localStorage.getItem('app_lock_kiemtra') === 'true',
       nhom: localStorage.getItem('app_lock_nhom') === 'true',
+      kiemtracheo: localStorage.getItem('app_lock_kiemtracheo') === null ? true : localStorage.getItem('app_lock_kiemtracheo') === 'true',
       message: localStorage.getItem('app_lock_message') || DEFAULT_LOCK_MESSAGE,
       updatedAt: localStorage.getItem('app_lock_updated_at') || '',
       updatedBy: localStorage.getItem('app_lock_updated_by') || ''
     };
     let lastLockFetchTime = 0;
+    let ccCompressedImageBase64 = "";
 
     let activeTab = 'tuan';
     let currentNhomClass = '12A08';
@@ -1331,6 +1593,7 @@
       updateAuthUI();
       unlockStudentInputs();
       updateAllLockUI();
+      initCrossCheckTab();
       lucide.createIcons();
     }
 
@@ -1417,6 +1680,7 @@
       }
 
       updateAllLockUI();
+      initCrossCheckTab();
       lucide.createIcons();
     }
 
@@ -1626,11 +1890,14 @@
     // 1. TẠO 35 TUẦN TỪ 07/09/2026
     // =========================================================================
     function initWeeks() {
-      const select = document.getElementById('tuanSelect');
-      if (!select) return;
-      select.innerHTML = '';
-      
+      const selects = [
+        document.getElementById('tuanSelect'),
+        document.getElementById('ccWeekSelect')
+      ].filter(Boolean);
+      if (selects.length === 0) return;
+
       const startDate = new Date(2026, 8, 7);
+      const weekLabels = [];
 
       for (let i = 1; i <= 35; i++) {
         const weekStart = new Date(startDate);
@@ -1640,13 +1907,18 @@
         weekEnd.setDate(weekStart.getDate() + 6);
 
         const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-        const weekText = `Tuần ${i} (${fmt(weekStart)} - ${fmt(weekEnd)})`;
-
-        const opt = document.createElement('option');
-        opt.value = weekText;
-        opt.innerText = weekText;
-        select.appendChild(opt);
+        weekLabels.push(`Tuần ${i} (${fmt(weekStart)} - ${fmt(weekEnd)})`);
       }
+
+      selects.forEach(sel => {
+        sel.innerHTML = '';
+        weekLabels.forEach(weekText => {
+          const opt = document.createElement('option');
+          opt.value = weekText;
+          opt.innerText = weekText;
+          sel.appendChild(opt);
+        });
+      });
     }
 
     // =========================================================================
@@ -1657,6 +1929,7 @@
       localStorage.setItem('app_lock_tuan', String(!!lockStates.tuan));
       localStorage.setItem('app_lock_kiemtra', String(!!lockStates.kiemtra));
       localStorage.setItem('app_lock_nhom', String(!!lockStates.nhom));
+      localStorage.setItem('app_lock_kiemtracheo', String(!!lockStates.kiemtracheo));
       localStorage.setItem('app_lock_message', lockStates.message || DEFAULT_LOCK_MESSAGE);
       if (lockStates.updatedAt) localStorage.setItem('app_lock_updated_at', lockStates.updatedAt);
       if (lockStates.updatedBy) localStorage.setItem('app_lock_updated_by', lockStates.updatedBy);
@@ -1671,6 +1944,7 @@
           lockStates.tuan = !!data.locks.tuan;
           lockStates.kiemtra = !!data.locks.kiemtra;
           lockStates.nhom = !!data.locks.nhom;
+          lockStates.kiemtracheo = (data.locks.kiemtracheo === undefined) ? true : !!data.locks.kiemtracheo;
           lockStates.message = (data.locks.message && String(data.locks.message).trim())
             ? String(data.locks.message).trim()
             : DEFAULT_LOCK_MESSAGE;
@@ -1724,6 +1998,7 @@
         tuan: !!lockStates.tuan,
         kiemtra: !!lockStates.kiemtra,
         nhom: !!lockStates.nhom,
+        kiemtracheo: !!lockStates.kiemtracheo,
         message: lockStates.message || DEFAULT_LOCK_MESSAGE
       };
 
@@ -1751,12 +2026,14 @@
       const sectionNames = {
         tuan: 'MỤC 1 (ĐIỂM TUẦN)',
         kiemtra: 'MỤC 2 (ĐIỂM KIỂM TRA)',
-        nhom: 'MỤC 3 (ĐIỂM NHÓM)'
+        nhom: 'MỤC 3 (ĐIỂM NHÓM)',
+        kiemtracheo: 'MỤC 5 (KIỂM TRA CHÉO)'
       };
 
       const safeLockMsg = escapeHtmlSafe(lockStates.message || DEFAULT_LOCK_MESSAGE);
       const lockedCount = ['tuan', 'kiemtra', 'nhom'].filter(k => !!lockStates[k]).length;
       const allLocked = lockedCount === 3;
+      const isCcLocked = !!lockStates.kiemtracheo;
 
       // 1. Thanh điều khiển khóa nhanh (CHỈ HIỂN THỊ CHO GIÁO VIÊN)
       const quickBar = document.getElementById('teacherQuickLockBar');
@@ -1767,6 +2044,17 @@
           const statusTitle = document.getElementById('quickLockStatusTitle');
           const statusDesc = document.getElementById('quickLockStatusDesc');
           const toggleBtn = document.getElementById('btnQuickLockToggle');
+          const ccToggleBtn = document.getElementById('btnQuickCrossCheckToggle');
+
+          if (ccToggleBtn) {
+            if (isCcLocked) {
+              ccToggleBtn.className = 'px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              ccToggleBtn.innerHTML = `<i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i><span>Mở KT Chéo (HS)</span>`;
+            } else {
+              ccToggleBtn.className = 'px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              ccToggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Đang Mở KT Chéo (Bấm Khóa)</span>`;
+            }
+          }
 
           if (allLocked) {
             if (iconBox) {
@@ -1774,10 +2062,10 @@
               iconBox.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i>`;
             }
             if (statusTitle) statusTitle.innerHTML = `<span class="text-rose-300">Đang KHÓA toàn bộ nhập điểm của Học sinh (3/3 mục)</span>`;
-            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền nhập điểm bình thường</strong> • Học sinh chỉ xem được điểm & gửi phản hồi.`;
+            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền</strong> • Kiểm tra chéo HS: <strong class="${isCcLocked ? 'text-slate-400' : 'text-emerald-400'}">${isCcLocked ? 'Đang khóa' : 'Đang mở'}</strong>.`;
             if (toggleBtn) {
-              toggleBtn.className = 'px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
-              toggleBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Mở Khóa Nhập Điểm (HS)</span>`;
+              toggleBtn.className = 'px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Mở Khóa Điểm (HS)</span>`;
             }
           } else if (lockedCount > 0) {
             if (iconBox) {
@@ -1785,10 +2073,10 @@
               iconBox.innerHTML = `<i data-lucide="shield-alert" class="w-4 h-4"></i>`;
             }
             if (statusTitle) statusTitle.innerHTML = `<span class="text-amber-300">Đang khóa ${lockedCount}/3 mục nhập điểm của Học sinh</span>`;
-            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền nhập điểm tất cả các mục</strong>.`;
+            if (statusDesc) statusDesc.innerHTML = `👑 Giáo viên vẫn có <strong>toàn quyền</strong> • Kiểm tra chéo HS: <strong class="${isCcLocked ? 'text-slate-400' : 'text-emerald-400'}">${isCcLocked ? 'Đang khóa' : 'Đang mở'}</strong>.`;
             if (toggleBtn) {
-              toggleBtn.className = 'px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
-              toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Khóa Toàn Bộ (HS)</span>`;
+              toggleBtn.className = 'px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Khóa 3 Mục Điểm (HS)</span>`;
             }
           } else {
             if (iconBox) {
@@ -1796,9 +2084,9 @@
               iconBox.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i>`;
             }
             if (statusTitle) statusTitle.innerHTML = `<span class="text-emerald-300">Học sinh đang được MỞ nhập điểm (3/3 mục)</span>`;
-            if (statusDesc) statusDesc.innerHTML = `Bấm nút bên cạnh để khóa nhanh nhập điểm của Học sinh bất cứ lúc nào (Giáo viên vẫn toàn quyền).`;
+            if (statusDesc) statusDesc.innerHTML = `Kiểm tra chéo HS: <strong class="${isCcLocked ? 'text-slate-400' : 'text-emerald-400'}">${isCcLocked ? 'Đang khóa' : 'Đang mở'}</strong> • Giáo viên luôn toàn quyền mọi mục.`;
             if (toggleBtn) {
-              toggleBtn.className = 'px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
+              toggleBtn.className = 'px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer';
               toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Khóa Nhập Điểm (HS)</span>`;
             }
           }
@@ -1814,15 +2102,15 @@
         if (!isTeacher && allLocked) {
           studentGlobalBanner.classList.remove('hidden');
           if (studentGlobalMsg) {
-            studentGlobalMsg.innerHTML = `${safeLockMsg}${lockStates.updatedAt ? `<span class="block text-[10px] text-rose-300/80 mt-1 font-mono">Cập nhật lúc: ${escapeHtmlSafe(lockStates.updatedAt)}</span>` : ''}`;
+            studentGlobalMsg.innerHTML = `${safeLockMsg}${!isCcLocked ? ' <strong class="text-amber-300">Mục 5 (Kiểm Tra Chéo) hiện đang MỞ để lớp rà soát điểm cộng.</strong>' : ''}${lockStates.updatedAt ? `<span class="block text-[10px] text-rose-300/80 mt-1 font-mono">Cập nhật lúc: ${escapeHtmlSafe(lockStates.updatedAt)}</span>` : ''}`;
           }
         } else {
           studentGlobalBanner.classList.add('hidden');
         }
       }
 
-      // 3. Cập nhật từng mục (tuan, kiemtra, nhom)
-      ['tuan', 'kiemtra', 'nhom'].forEach(key => {
+      // 3. Cập nhật từng mục (tuan, kiemtra, nhom, kiemtracheo)
+      ['tuan', 'kiemtra', 'nhom', 'kiemtracheo'].forEach(key => {
         const isLockedByTeacher = !!lockStates[key];
         // QUAN TRỌNG: Khóa CHỈ ÁP DỤNG CHO HỌC SINH — Giáo viên KHÔNG BAO GIỜ bị khóa!
         const isEffectivelyLocked = !isTeacher && (isLockedByTeacher || isAuthBlocked);
@@ -1838,7 +2126,6 @@
           if (banner) {
             banner.classList.remove('hidden');
             if (isTeacher) {
-              // Hiển thị thanh trạng thái nhẹ nhàng cho Giáo viên biết mục này đang khóa với HS nhưng GV vẫn nhập bình thường
               banner.className = 'mb-4 p-3.5 rounded-2xl bg-amber-950/50 border border-amber-500/50 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-left';
               banner.innerHTML = `
                 <div class="flex items-center gap-2.5 text-amber-200 text-xs">
@@ -1847,7 +2134,7 @@
                   </div>
                   <div>
                     <strong class="text-amber-300 block">${sectionNames[key]} ĐANG KHÓA ĐỐI VỚI HỌC SINH</strong>
-                    <span class="text-slate-300 text-[11px]">Giáo viên vẫn có toàn quyền nhập điểm bình thường ở biểu mẫu bên dưới.</span>
+                    <span class="text-slate-300 text-[11px]">Giáo viên vẫn có toàn quyền thao tác bình thường ở biểu mẫu bên dưới.</span>
                   </div>
                 </div>
                 <button type="button" onclick="toggleSingleLock('${key}')" class="flex-shrink-0 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold transition flex items-center gap-1 cursor-pointer">
@@ -1856,14 +2143,16 @@
                 </button>
               `;
             } else {
-              // Hiển thị thông báo khóa trang trọng, rõ ràng cho Học sinh
+              const displayLockMsg = (key === 'kiemtracheo')
+                ? 'Chức năng Kiểm tra chéo chỉ được Giáo viên mở khi tổ chức rà soát điểm cộng trực tiếp trên lớp. Vui lòng chờ thông báo của Giáo viên.'
+                : safeLockMsg;
               banner.className = 'mb-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-rose-950/90 via-slate-950 to-rose-950/70 border border-rose-500/60 shadow-lg text-center space-y-2.5';
               banner.innerHTML = `
                 <div class="flex items-center justify-center gap-2 text-rose-300 font-extrabold text-sm">
                   <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
                   <span>${sectionNames[key]} ĐANG TẠM KHÓA ĐỐI VỚI HỌC SINH</span>
                 </div>
-                <p class="text-xs text-slate-200 max-w-xl mx-auto leading-relaxed">${safeLockMsg}</p>
+                <p class="text-xs text-slate-200 max-w-xl mx-auto leading-relaxed">${displayLockMsg}</p>
                 <div class="pt-1 flex justify-center">
                   <button type="button" onclick="switchTab('xemdiem')" class="px-3.5 py-1.5 bg-sky-600/90 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
@@ -1887,7 +2176,8 @@
               const defaultIcons = {
                 tuan: 'award',
                 kiemtra: 'file-check',
-                nhom: 'users-2'
+                nhom: 'users-2',
+                kiemtracheo: 'clipboard-check'
               };
               tabLockIcon.innerHTML = `<i data-lucide="${defaultIcons[key]}" class="w-4 h-4"></i>`;
             }
@@ -2157,7 +2447,8 @@
     function switchTab(tabId) {
       activeTab = tabId;
       document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer";
+        const extraSpan = b.id === 'tabBtn-kiemtracheo' ? ' col-span-2 sm:col-span-1' : '';
+        b.className = `tab-btn${extraSpan} flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 cursor-pointer`;
       });
       document.querySelectorAll('.tab-wrapper').forEach(c => c.classList.add('hidden'));
 
@@ -2165,14 +2456,17 @@
       if (activeWrapper) activeWrapper.classList.remove('hidden');
 
       if (tabId === 'tuan') {
-        document.getElementById('tabBtn-tuan').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-indigo-600 text-white shadow-md shadow-indigo-600/30 cursor-pointer";
+        document.getElementById('tabBtn-tuan').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-indigo-600 text-white shadow-md shadow-indigo-600/30 cursor-pointer";
       } else if (tabId === 'kiemtra') {
-        document.getElementById('tabBtn-kiemtra').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-600/30 cursor-pointer";
+        document.getElementById('tabBtn-kiemtra').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-600/30 cursor-pointer";
       } else if (tabId === 'nhom') {
-        document.getElementById('tabBtn-nhom').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-purple-600 text-white shadow-md shadow-purple-600/30 cursor-pointer";
+        document.getElementById('tabBtn-nhom').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-purple-600 text-white shadow-md shadow-purple-600/30 cursor-pointer";
       } else if (tabId === 'xemdiem') {
-        document.getElementById('tabBtn-xemdiem').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-sky-600 text-white shadow-md shadow-sky-600/30 cursor-pointer";
+        document.getElementById('tabBtn-xemdiem').className = "tab-btn flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-sky-600 text-white shadow-md shadow-sky-600/30 cursor-pointer";
         initViewScoresTab();
+      } else if (tabId === 'kiemtracheo') {
+        document.getElementById('tabBtn-kiemtracheo').className = "tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 sm:gap-2 py-3 px-2 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition duration-200 bg-amber-500 text-slate-950 shadow-md shadow-amber-600/30 cursor-pointer";
+        initCrossCheckTab();
       }
       lucide.createIcons();
     }
@@ -3162,6 +3456,367 @@
         }
       } catch (e) {
         console.warn("Không thể tải lịch sử phản hồi:", e);
+      }
+    }
+
+    // =========================================================================
+    // 10. KIỂM TRA CHÉO & RÀ SOÁT ĐIỂM CỘNG KHÁCH QUAN (TAB 5)
+    //     - Không hiển thị điểm bạn đã khai để tránh hợp thức hóa (Kiểm tra mù)
+    //     - Tự động nén ảnh minh chứng gọn nhẹ trước khi tải lên Kho học liệu số
+    // =========================================================================
+    function initCrossCheckTab() {
+      const isTeacher = !!(currentUser && isTeacherUser(currentUser.email));
+      const classSelect = document.getElementById('ccClassSelect');
+      const lockInfo = document.getElementById('ccClassLockInfo');
+      if (!classSelect) return;
+
+      if (isTeacher) {
+        classSelect.disabled = false;
+        if (lockInfo) {
+          lockInfo.innerText = '👑 Giáo viên được chọn rà soát toàn bộ 6 lớp';
+          lockInfo.className = 'text-[10px] bg-amber-950 text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-700/60';
+        }
+      } else if (boundStudent && boundStudent.lop) {
+        classSelect.value = boundStudent.lop;
+        classSelect.disabled = true;
+        if (lockInfo) {
+          lockInfo.innerText = `Lớp ${boundStudent.lop} (Tự động loại tên của bạn)`;
+          lockInfo.className = 'text-[10px] bg-slate-900 text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-700/50';
+        }
+      } else {
+        classSelect.disabled = true;
+        if (lockInfo) {
+          lockInfo.innerText = 'Cần đăng nhập & liên kết danh tính học sinh';
+          lockInfo.className = 'text-[10px] bg-rose-950 text-rose-300 font-bold px-2.5 py-0.5 rounded-full border border-rose-700/60';
+        }
+      }
+
+      populateCrossCheckStudents();
+    }
+
+    function populateCrossCheckStudents() {
+      const isTeacher = !!(currentUser && isTeacherUser(currentUser.email));
+      const classSelect = document.getElementById('ccClassSelect');
+      const targetSelect = document.getElementById('ccTargetStudentSelect');
+      const filterInput = document.getElementById('ccTargetFilter');
+      if (!classSelect || !targetSelect) return;
+
+      const selectedLop = classSelect.value;
+      const q = (filterInput ? filterInput.value : '').trim().toLowerCase();
+      const prevVal = targetSelect.value;
+
+      const list = STUDENTS_LIST.filter(hs => {
+        if (hs.lop !== selectedLop) return false;
+        // Chặn học sinh tự kiểm tra chính mình
+        if (!isTeacher && boundStudent && String(hs.stt) === String(boundStudent.stt) && hs.lop === boundStudent.lop) {
+          return false;
+        }
+        if (!q) return true;
+        return String(hs.stt) === q ||
+               String(hs.stt).includes(q) ||
+               hs.name.toLowerCase().includes(q);
+      });
+
+      targetSelect.innerHTML = `<option value="">-- Chọn bạn trong lớp ${selectedLop} (${list.length} bạn) --</option>`;
+      list.forEach(hs => {
+        const opt = document.createElement('option');
+        opt.value = JSON.stringify({ lop: hs.lop, stt: hs.stt, name: hs.name });
+        opt.innerText = `#${hs.stt} - ${hs.name}`;
+        targetSelect.appendChild(opt);
+      });
+
+      if (prevVal && Array.from(targetSelect.options).some(o => o.value === prevVal)) {
+        targetSelect.value = prevVal;
+      }
+    }
+
+    function setCrossCheckScope(scope) {
+      const hidden = document.getElementById('ccScopeType');
+      const dotBox = document.getElementById('ccDotBox');
+      const weekBox = document.getElementById('ccWeekBox');
+      const btnDot = document.getElementById('btnScopeDot');
+      const btnTuan = document.getElementById('btnScopeTuan');
+
+      if (hidden) hidden.value = scope;
+
+      if (scope === 'Tổng hợp đợt') {
+        if (dotBox) dotBox.classList.remove('hidden');
+        if (weekBox) weekBox.classList.add('hidden');
+        if (btnDot) btnDot.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-amber-600 text-slate-950 border-amber-400 shadow-md flex items-center justify-center gap-1.5';
+        if (btnTuan) btnTuan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 flex items-center justify-center gap-1.5';
+      } else {
+        if (dotBox) dotBox.classList.add('hidden');
+        if (weekBox) weekBox.classList.remove('hidden');
+        if (btnTuan) btnTuan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-amber-600 text-slate-950 border-amber-400 shadow-md flex items-center justify-center gap-1.5';
+        if (btnDot) btnDot.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 flex items-center justify-center gap-1.5';
+      }
+      lucide.createIcons();
+    }
+
+    function handleCcDotChange(val) {
+      const customWrap = document.getElementById('ccCustomDotWrapper');
+      if (!customWrap) return;
+      if (val === 'custom') {
+        customWrap.classList.remove('hidden');
+      } else {
+        customWrap.classList.add('hidden');
+      }
+    }
+
+    function validateCrossCheckScoreRealtime(val) {
+      const alertBox = document.getElementById('ccScoreLiveAlert');
+      const alertText = document.getElementById('ccScoreLiveAlertText');
+      const inputEl = document.getElementById('ccActualScore');
+      if (!alertBox || !alertText || !inputEl) return;
+
+      const trimmed = (val || '').trim();
+      if (!trimmed) {
+        alertBox.classList.add('hidden');
+        inputEl.classList.remove('border-rose-500');
+        inputEl.classList.add('border-slate-700');
+        return;
+      }
+
+      if (trimmed.includes('.')) {
+        const suggested = trimmed.replace(/\./g, ',');
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `<span>⚠️ <strong>Phát hiện dấu chấm (.)!</strong> Vui lòng dùng <strong>dấu phẩy (,)</strong> (đổi <code>${escapeHtmlSafe(trimmed)}</code> thành <code>${escapeHtmlSafe(suggested)}</code>).</span>`;
+        inputEl.classList.add('border-rose-500');
+        inputEl.classList.remove('border-slate-700');
+        return;
+      }
+
+      if (trimmed === '-' || trimmed === '+') {
+        alertBox.classList.add('hidden');
+        return;
+      }
+
+      if (!/^[+-]?\d+(,\d*)?$/.test(trimmed)) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `<span>⚠️ <strong>Sai định dạng số!</strong> Chỉ nhập số nguyên (VD: <code>0</code>, <code>5</code>) hoặc số thập phân dùng dấu phẩy (VD: <code>1,5</code>, <code>0,25</code>).</span>`;
+        inputEl.classList.add('border-rose-500');
+        inputEl.classList.remove('border-slate-700');
+        return;
+      }
+
+      const numVal = parseFloat(trimmed.replace(',', '.'));
+      if (isNaN(numVal) || numVal < -100 || numVal > 200) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `<span>⚠️ <strong>Giá trị ngoài khoảng hợp lệ!</strong> Vui lòng nhập giá trị từ <strong>-100</strong> đến <strong>200</strong>.</span>`;
+        inputEl.classList.add('border-rose-500');
+        inputEl.classList.remove('border-slate-700');
+        return;
+      }
+
+      alertBox.classList.add('hidden');
+      inputEl.classList.remove('border-rose-500');
+      inputEl.classList.add('border-slate-700');
+    }
+
+    // Nén ảnh minh chứng ngay trên trình duyệt bằng Canvas (max 1100px, JPEG 0.72 -> ~150KB)
+    function handleCrossCheckImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const sizeBadge = document.getElementById('ccImageSizeBadge');
+      if (sizeBadge) {
+        sizeBadge.classList.remove('hidden');
+        sizeBadge.innerText = 'Đang nén ảnh...';
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxWidth = 1100;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          ccCompressedImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          const approxKB = Math.round((ccCompressedImageBase64.length * 3) / 4 / 1024);
+
+          const previewBox = document.getElementById('ccImagePreviewBox');
+          const previewEl = document.getElementById('ccImagePreviewEl');
+          const btnRemove = document.getElementById('btnRemoveCcImage');
+
+          if (previewEl) previewEl.src = ccCompressedImageBase64;
+          if (previewBox) previewBox.classList.remove('hidden');
+          if (btnRemove) btnRemove.classList.remove('hidden');
+          if (sizeBadge) {
+            sizeBadge.classList.remove('hidden');
+            sizeBadge.innerText = `Đã nén gọn: ~${approxKB} KB`;
+          }
+          lucide.createIcons();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCrossCheckImage() {
+      ccCompressedImageBase64 = "";
+      const cam = document.getElementById('ccEvidenceCameraInput');
+      const gal = document.getElementById('ccEvidenceGalleryInput');
+      const previewBox = document.getElementById('ccImagePreviewBox');
+      const previewEl = document.getElementById('ccImagePreviewEl');
+      const btnRemove = document.getElementById('btnRemoveCcImage');
+      const sizeBadge = document.getElementById('ccImageSizeBadge');
+
+      if (cam) cam.value = '';
+      if (gal) gal.value = '';
+      if (previewEl) previewEl.src = '';
+      if (previewBox) previewBox.classList.add('hidden');
+      if (btnRemove) btnRemove.classList.add('hidden');
+      if (sizeBadge) sizeBadge.classList.add('hidden');
+    }
+
+    async function handleCrossCheckSubmit(e) {
+      e.preventDefault();
+
+      if (!currentUser) {
+        showModal(false, "Yêu Cầu Đăng Nhập", "Bạn bắt buộc phải <strong>Đăng nhập bằng Google</strong> trước khi thực hiện kiểm tra chéo!");
+        triggerGoogleLogin();
+        return;
+      }
+
+      const isTeacher = isTeacherUser(currentUser.email);
+
+      if (!boundStudent && !isTeacher) {
+        showModal(false, "Chưa Liên Kết Danh Tính", "Bạn chưa liên kết danh tính học sinh. Bắt buộc phải xác thực đúng Lớp và Tên của mình trước khi kiểm tra chéo!");
+        openBindingModal();
+        return;
+      }
+
+      // Kiểm tra trạng thái khóa (CHỈ ÁP DỤNG CHO HỌC SINH — GIÁO VIÊN LUÔN TOÀN QUYỀN)
+      if (!isTeacher) {
+        await fetchLockStatus(true);
+        if (lockStates.kiemtracheo) {
+          showModal(
+            false,
+            "Mục Kiểm Tra Chéo Đang Khóa",
+            `Chức năng <strong>Kiểm tra chéo</strong> chỉ được mở khi Giáo viên tổ chức rà soát trực tiếp trên lớp.<br><br>👉 Vui lòng chờ thông báo mở khóa của Giáo viên.`
+          );
+          return;
+        }
+      }
+
+      const scopeType = document.getElementById('ccScopeType').value || 'Tổng hợp đợt';
+      let period = '';
+      if (scopeType === 'Tổng hợp đợt') {
+        const dotVal = document.getElementById('ccDotSelect').value;
+        if (dotVal === 'custom') {
+          period = (document.getElementById('ccCustomDotInput').value || '').trim();
+          if (!period) {
+            showModal(false, "Thiếu Tên Đợt Rà Soát", "Vui lòng nhập tên đợt rà soát tùy chỉnh!");
+            return;
+          }
+        } else {
+          period = dotVal;
+        }
+      } else {
+        period = document.getElementById('ccWeekSelect').value;
+      }
+
+      const targetRaw = document.getElementById('ccTargetStudentSelect').value;
+      if (!targetRaw) {
+        showModal(false, "Chưa Chọn Học Sinh", "Vui lòng chọn tên bạn cùng lớp mà bạn đang cầm vở kiểm tra!");
+        return;
+      }
+
+      const targetObj = JSON.parse(targetRaw);
+
+      if (!isTeacher && boundStudent && String(targetObj.stt) === String(boundStudent.stt) && targetObj.lop === boundStudent.lop) {
+        showModal(false, "Không Hợp Lệ", "Bạn không thể tự kiểm tra chéo cho chính mình!");
+        return;
+      }
+
+      const rawScore = (document.getElementById('ccActualScore').value || '').trim();
+      if (rawScore.includes('.')) {
+        const suggested = rawScore.replace(/\./g, ',');
+        showModal(false, "Sai Định Dạng Số Thập Phân", `Vui lòng dùng <strong>dấu phẩy (,)</strong> thay vì dấu chấm (đổi <code>${escapeHtmlSafe(rawScore)}</code> thành <code>${escapeHtmlSafe(suggested)}</code>).`);
+        return;
+      }
+      if (!/^[+-]?\d+(,\d+)?$/.test(rawScore)) {
+        showModal(false, "Sai Định Dạng Điểm", `Điểm thực tế <code class="text-rose-400 font-bold">${escapeHtmlSafe(rawScore)}</code> không hợp lệ! Chỉ nhập số nguyên (VD: <code>0</code>, <code>5</code>) hoặc số thập phân dùng dấu phẩy (VD: <code>1,5</code>).`);
+        return;
+      }
+      const numScore = parseFloat(rawScore.replace(',', '.'));
+      if (isNaN(numScore) || numScore < -100 || numScore > 200) {
+        showModal(false, "Điểm Ngoài Khoảng Hợp Lệ", "Vui lòng nhập số điểm thực tế trong khoảng từ -100 đến 200.");
+        return;
+      }
+
+      const statusRadio = document.querySelector('input[name="ccEvidenceStatus"]:checked');
+      const evidenceStatus = statusRadio ? statusRadio.value : 'Minh chứng đầy đủ, rõ ràng';
+      const note = (document.getElementById('ccNote').value || '').trim();
+
+      const payload = {
+        action: 'submit_cross_check',
+        email: currentUser.email,
+        reviewerLop: isTeacher ? 'GV' : boundStudent.lop,
+        reviewerStt: isTeacher ? 'GV' : boundStudent.stt,
+        reviewerName: isTeacher ? (currentUser.name || 'Giáo viên') : boundStudent.name,
+        scopeType: scopeType,
+        period: period,
+        targetLop: targetObj.lop,
+        targetStt: targetObj.stt,
+        targetName: targetObj.name,
+        actualScore: rawScore,
+        evidenceStatus: evidenceStatus,
+        note: note,
+        evidenceImageBase64: ccCompressedImageBase64 || ''
+      };
+
+      const btn = document.getElementById('btnSubmitCrossCheck');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = ccCompressedImageBase64
+        ? `<span>Đang tải ảnh minh chứng & đồng bộ...</span>`
+        : `<span>Đang gửi kết quả kiểm tra chéo...</span>`;
+
+      try {
+        await fetch(getScriptUrl(), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const hasImgText = ccCompressedImageBase64
+          ? `<span class="text-emerald-400 font-semibold">✓ Đã lưu ảnh minh chứng vào Kho học liệu số của Giáo viên</span>`
+          : `<span class="text-slate-400 italic">(Không đính kèm ảnh minh chứng)</span>`;
+
+        showModal(
+          true,
+          "Đã Ghi Nhận Kiểm Tra Chéo!",
+          `Bạn được kiểm tra: <strong>${targetObj.name} (#${targetObj.stt}) - Lớp ${targetObj.lop}</strong><br>${scopeType}: <strong>${period}</strong><br>Điểm cộng thực tế: <strong class="text-amber-300 font-black">${rawScore}</strong><br>Tình trạng: ${evidenceStatus}<br>${hasImgText}<br><br><span class="text-xs text-sky-300">👉 Kết quả đã được chuyển về bảng đối chiếu tự động của Giáo viên.</span>`
+        );
+
+        addHistoryItem(targetObj.lop, targetObj.name, targetObj.stt, 'Kiểm tra chéo', period, rawScore);
+
+        // Làm sạch các ô nhập để sẵn sàng kiểm tra bạn tiếp theo nếu cần
+        document.getElementById('ccTargetStudentSelect').value = '';
+        document.getElementById('ccTargetFilter').value = '';
+        document.getElementById('ccActualScore').value = '';
+        document.getElementById('ccNote').value = '';
+        clearCrossCheckImage();
+        populateCrossCheckStudents();
+      } catch (err) {
+        showModal(false, "Lỗi Kết Nối", "Không thể gửi kết quả kiểm tra chéo. Vui lòng kiểm tra lại kết nối mạng và thử lại!");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        lucide.createIcons();
       }
     }
   </script>

@@ -13,6 +13,8 @@
 var SHEET_NAME_SCORES = "DiemSo";
 var SHEET_NAME_ACCOUNTS = "TaiKhoan";
 var SHEET_NAME_FEEDBACK = "PhanHoi";
+var SHEET_NAME_CROSS_CHECK = "KiemTraCheo";
+var DRIVE_FOLDER_CROSS_CHECK = "MinhChung_KiemTraCheo";
 var PRIMARY_TEACHER_EMAIL = "duyban86@gmail.com";
 var DEFAULT_LOCK_MESSAGE = "Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.";
 
@@ -47,6 +49,7 @@ function getLockConfig() {
     tuan: false,
     kiemtra: false,
     nhom: false,
+    kiemtracheo: true, // Mặc định khóa ngoài giờ tổ chức kiểm tra chéo
     message: DEFAULT_LOCK_MESSAGE,
     updatedAt: "",
     updatedBy: ""
@@ -59,6 +62,7 @@ function getLockConfig() {
       tuan: !!parsed.tuan,
       kiemtra: !!parsed.kiemtra,
       nhom: !!parsed.nhom,
+      kiemtracheo: (parsed.kiemtracheo === undefined) ? true : !!parsed.kiemtracheo,
       message: (parsed.message && String(parsed.message).trim()) ? String(parsed.message).trim() : DEFAULT_LOCK_MESSAGE,
       updatedAt: parsed.updatedAt || "",
       updatedBy: parsed.updatedBy || ""
@@ -72,16 +76,184 @@ function getLockConfig() {
  * LƯU CẤU HÌNH KHÓA NHẬP ĐIỂM
  */
 function saveLockConfig(cfg) {
+  var current = getLockConfig();
   var toSave = {
     tuan: !!cfg.tuan,
     kiemtra: !!cfg.kiemtra,
     nhom: !!cfg.nhom,
+    kiemtracheo: (cfg.kiemtracheo === undefined) ? current.kiemtracheo : !!cfg.kiemtracheo,
     message: (cfg.message && String(cfg.message).trim()) ? String(cfg.message).trim() : DEFAULT_LOCK_MESSAGE,
     updatedAt: cfg.updatedAt || new Date().toLocaleString("vi-VN"),
     updatedBy: cfg.updatedBy || ""
   };
   PropertiesService.getScriptProperties().setProperty("LOCK_CONFIG_JSON", JSON.stringify(toSave));
   return toSave;
+}
+
+/**
+ * HÀM KHỞI TẠO HOẶC LẤY TRANG TÍNH KIỂM TRA CHÉO (ĐỐI CHIẾU ĐIỂM CỘNG KHÁCH QUAN)
+ */
+function getOrCreateCrossCheckSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME_CROSS_CHECK);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME_CROSS_CHECK);
+    var headers = [
+      "Thời gian gửi",
+      "Phạm vi",
+      "Đợt / Tuần rà soát",
+      "Lớp",
+      "STT (Bạn được KT)",
+      "Họ tên (Bạn được KT)",
+      "Điểm hệ thống",
+      "Điểm thực KT chéo",
+      "Độ lệch (Thực - Hệ thống)",
+      "Tình trạng minh chứng",
+      "Ảnh minh chứng",
+      "Ghi chú rà soát",
+      "STT (Người KT)",
+      "Người thực hiện KT",
+      "Xác nhận của GV"
+    ];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+
+    var hRange = sheet.getRange(1, 1, 1, headers.length);
+    hRange.setFontWeight("bold").setFontSize(10).setFontFamily("Arial");
+    hRange.setBackground("#4338ca").setFontColor("#ffffff");
+    hRange.setHorizontalAlignment("center").setVerticalAlignment("middle").setWrap(true);
+    sheet.setRowHeight(1, 40);
+    sheet.setFrozenRows(1);
+
+    sheet.setColumnWidth(1, 145); // Thời gian
+    sheet.setColumnWidth(2, 115); // Phạm vi
+    sheet.setColumnWidth(3, 180); // Đợt / Tuần
+    sheet.setColumnWidth(4, 75);  // Lớp
+    sheet.setColumnWidth(5, 75);  // STT bạn
+    sheet.setColumnWidth(6, 175); // Họ tên bạn
+    sheet.setColumnWidth(7, 105); // Điểm hệ thống
+    sheet.setColumnWidth(8, 115); // Điểm thực KT
+    sheet.setColumnWidth(9, 125); // Độ lệch
+    sheet.setColumnWidth(10, 210); // Tình trạng minh chứng
+    sheet.setColumnWidth(11, 210); // Ảnh minh chứng
+    sheet.setColumnWidth(12, 230); // Ghi chú
+    sheet.setColumnWidth(13, 75);  // STT người KT
+    sheet.setColumnWidth(14, 220); // Người KT
+    sheet.setColumnWidth(15, 115); // Xác nhận GV
+  }
+  return sheet;
+}
+
+/**
+ * CHUYỂN CHUỖI ĐIỂM (VD: "+1,5", "-0,5", 12) SANG SỐ THỰC ĐỂ TÍNH ĐỐI CHIẾU
+ */
+function parseNumericScore(rawVal) {
+  if (rawVal === undefined || rawVal === null || rawVal === "") return NaN;
+  if (typeof rawVal === "number") return rawVal;
+  var str = String(rawVal).trim().replace(/^\+/, "").replace(/,/g, ".");
+  return parseFloat(str);
+}
+
+/**
+ * TRA CỨU ÂM THẦM ĐIỂM CỘNG HỆ THỐNG CỦA HỌC SINH ĐỂ GIÁO VIÊN ĐỐI CHIẾU (ẨN VỚI HỌC SINH)
+ */
+function lookupSystemBonusScore(ss, lop, stt, scopeType, periodLabel) {
+  var targetLop = String(lop || "").trim();
+  var targetStt = String(stt || "").trim();
+  var targetPeriod = String(periodLabel || "").trim();
+
+  // 1. Nếu rà soát "Tổng hợp đợt" -> Ưu tiên đọc cột "Điểm cộng theo tuần" từ trang tổng hợp lớp
+  if (scopeType === "Tổng hợp đợt") {
+    var classSheet = ss.getSheetByName(targetLop) || ss.getSheetByName("Lớp " + targetLop);
+    if (classSheet && classSheet.getLastRow() >= 2 && classSheet.getLastColumn() >= 4) {
+      var vals = classSheet.getRange(1, 1, classSheet.getLastRow(), classSheet.getLastColumn()).getValues();
+      var headers = vals[0];
+      var bonusColIdx = -1;
+      for (var c = 3; c < headers.length; c++) {
+        var hTitle = String(headers[c] || "").toLowerCase();
+        if (hTitle.indexOf("điểm cộng") !== -1 || hTitle.indexOf("diem cong") !== -1 || hTitle.indexOf("tuần") !== -1) {
+          bonusColIdx = c;
+          break;
+        }
+      }
+      if (bonusColIdx !== -1) {
+        for (var r = 1; r < vals.length; r++) {
+          if (String(vals[r][0]).trim() === targetStt) {
+            var n = parseNumericScore(vals[r][bonusColIdx]);
+            if (!isNaN(n)) return { found: true, score: Math.round(n * 100) / 100 };
+            return { found: true, score: 0 };
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Nếu rà soát "Theo tuần" (hoặc dự phòng cho Tổng hợp đợt khi chưa có trang lớp) -> Tính từ trang DiemSo
+  var scoreSheet = ss.getSheetByName(SHEET_NAME_SCORES);
+  if (scoreSheet && scoreSheet.getLastRow() >= 2) {
+    var rows = scoreSheet.getRange(2, 1, scoreSheet.getLastRow() - 1, 9).getValues();
+    var sum = 0;
+    var hasAny = false;
+    for (var i = 0; i < rows.length; i++) {
+      var rLop = String(rows[i][1]).trim();
+      var rStt = String(rows[i][2]).trim();
+      var rType = String(rows[i][4]).trim();
+      var rCat = String(rows[i][5]).trim();
+      if (rLop === targetLop && rStt === targetStt && rType === "Điểm cộng theo tuần") {
+        if (scopeType === "Theo tuần" && rCat !== targetPeriod) {
+          continue;
+        }
+        var num = parseNumericScore(rows[i][6]);
+        if (!isNaN(num)) {
+          sum += num;
+          hasAny = true;
+        }
+      }
+    }
+    if (hasAny) {
+      return { found: true, score: Math.round(sum * 100) / 100 };
+    }
+  }
+
+  return { found: false, score: null };
+}
+
+/**
+ * LƯU ẢNH MINH CHỨNG ĐÃ NÉN VÀO THƯ MỤC RIÊNG TRÊN GOOGLE DRIVE CỦA GIÁO VIÊN (CHỈ GIÁO VIÊN XEM ĐƯỢC)
+ */
+function saveEvidenceImageToDrive(base64Data, lop, period, targetStt, targetName) {
+  if (!base64Data) return "";
+  try {
+    var cleanBase64 = String(base64Data);
+    var mimeType = "image/jpeg";
+    var commaIdx = cleanBase64.indexOf(",");
+    if (commaIdx !== -1) {
+      var headerPart = cleanBase64.substring(0, commaIdx);
+      if (headerPart.indexOf("image/png") !== -1) mimeType = "image/png";
+      cleanBase64 = cleanBase64.substring(commaIdx + 1);
+    }
+
+    var rootIter = DriveApp.getFoldersByName(DRIVE_FOLDER_CROSS_CHECK);
+    var rootFolder = rootIter.hasNext() ? rootIter.next() : DriveApp.createFolder(DRIVE_FOLDER_CROSS_CHECK);
+
+    var classFolderName = String(lop || "Chung").trim();
+    var subIter = rootFolder.getFoldersByName(classFolderName);
+    var classFolder = subIter.hasNext() ? subIter.next() : rootFolder.createFolder(classFolderName);
+
+    var safeName = String(targetName || "HocSinh").replace(/[^a-zA-Z0-9\u00C0-\u1EF9\s_-]/g, "").trim().replace(/\s+/g, "_");
+    var safePeriod = String(period || "Dot").replace(/[^a-zA-Z0-9\u00C0-\u1EF9\s_-]/g, "").trim().replace(/\s+/g, "_").substring(0, 28);
+    var ts = Utilities.formatDate(new Date(), "GMT+7", "yyyyMMdd_HHmmss");
+    var ext = (mimeType === "image/png") ? "png" : "jpg";
+    var fileName = "STT" + targetStt + "_" + safeName + "_" + safePeriod + "_" + ts + "." + ext;
+
+    var decoded = Utilities.base64Decode(cleanBase64);
+    var blob = Utilities.newBlob(decoded, mimeType, fileName);
+    var file = classFolder.createFile(blob);
+
+    // Giữ quyền riêng tư mặc định: chỉ tài khoản Google của Giáo viên mới có quyền mở ảnh
+    return file.getUrl();
+  } catch (err) {
+    return "Lỗi lưu ảnh Drive (Cần cấp quyền DriveApp khi triển khai): " + err.toString();
+  }
 }
 
 /**
@@ -504,6 +676,7 @@ function doPost(e) {
         tuan: !!payload.tuan,
         kiemtra: !!payload.kiemtra,
         nhom: !!payload.nhom,
+        kiemtracheo: (payload.kiemtracheo === undefined) ? undefined : !!payload.kiemtracheo,
         message: payload.message || DEFAULT_LOCK_MESSAGE,
         updatedAt: timestamp,
         updatedBy: reqEmail
@@ -513,6 +686,142 @@ function doPost(e) {
         status: "success",
         locks: savedCfg,
         message: "Đã đồng bộ trạng thái khóa nhập điểm tới toàn bộ học sinh!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // TRƯỜNG HỢP: KIỂM TRA CHÉO ĐIỂM CỘNG (LƯU TRANG RIÊNG 'KiemTraCheo', ẨN ĐIỂM BẠN VỚI HỌC SINH)
+    if (payload.action === "submit_cross_check") {
+      var reviewerEmail = String(payload.email || "").trim().toLowerCase();
+      var isReviewerTeacher = isTeacherEmail(reviewerEmail);
+
+      // 1. Kiểm tra khóa mục Kiểm tra chéo (chỉ áp dụng cho Học sinh — Giáo viên luôn toàn quyền)
+      if (!isReviewerTeacher) {
+        var ccLockCfg = getLockConfig();
+        if (ccLockCfg.kiemtracheo) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            locked: true,
+            message: "Mục Kiểm tra chéo hiện đang khóa đối với Học sinh! " + (ccLockCfg.message || DEFAULT_LOCK_MESSAGE)
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+
+      var targetLop = String(payload.targetLop || "").trim();
+      var targetStt = String(payload.targetStt || "").trim();
+      var targetName = String(payload.targetName || "").trim();
+      var reviewerLop = String(payload.reviewerLop || "").trim();
+      var reviewerStt = String(payload.reviewerStt || "").trim();
+      var reviewerName = String(payload.reviewerName || (isReviewerTeacher ? "Giáo viên" : "")).trim();
+      var scopeType = String(payload.scopeType || "Tổng hợp đợt").trim();
+      var periodLabel = String(payload.period || "").trim();
+      var evidenceStatus = String(payload.evidenceStatus || "Minh chứng đầy đủ, rõ ràng").trim();
+      var ccNote = String(payload.note || "").trim();
+
+      if (!targetLop || !targetStt || !targetName || !periodLabel) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Thiếu thông tin bắt buộc (Đợt/Tuần hoặc Học sinh được kiểm tra)!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      // 2. Chặn học sinh tự kiểm tra chính mình hoặc kiểm tra khác lớp
+      if (!isReviewerTeacher) {
+        if (reviewerLop && reviewerLop !== targetLop) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            message: "Học sinh chỉ được kiểm tra chéo bạn trong cùng lớp của mình!"
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+        if (reviewerStt && reviewerStt === targetStt) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            message: "Không thể tự kiểm tra chéo cho chính bản thân!"
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+
+      var actualNum = parseNumericScore(payload.actualScore);
+      if (isNaN(actualNum)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Điểm thực tế không hợp lệ!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      actualNum = Math.round(actualNum * 100) / 100;
+
+      // 3. Tra cứu âm thầm điểm hệ thống của học sinh được kiểm tra để Giáo viên đối chiếu
+      var ssCC = SpreadsheetApp.getActiveSpreadsheet();
+      var sysLookup = lookupSystemBonusScore(ssCC, targetLop, targetStt, scopeType, periodLabel);
+      var sysScoreCell = sysLookup.found ? sysLookup.score : "Chưa có";
+      var diffCell = sysLookup.found ? (Math.round((actualNum - sysLookup.score) * 100) / 100) : "";
+
+      // 4. Lưu ảnh minh chứng (tùy chọn) vào Google Drive riêng của Giáo viên
+      var evidenceLink = "Không đính kèm ảnh";
+      if (payload.evidenceImageBase64 && String(payload.evidenceImageBase64).length > 30) {
+        evidenceLink = saveEvidenceImageToDrive(
+          payload.evidenceImageBase64,
+          targetLop,
+          periodLabel,
+          targetStt,
+          targetName
+        );
+      }
+
+      var reviewerDisplay = reviewerName ? (reviewerName + " (" + reviewerEmail + ")") : reviewerEmail;
+      var ccSheet = getOrCreateCrossCheckSheet();
+      ccSheet.appendRow([
+        timestamp,
+        scopeType,
+        periodLabel,
+        targetLop,
+        targetStt,
+        targetName,
+        sysScoreCell,
+        actualNum,
+        diffCell,
+        evidenceStatus,
+        evidenceLink,
+        ccNote,
+        reviewerStt || (isReviewerTeacher ? "GV" : ""),
+        reviewerDisplay,
+        "Chờ duyệt"
+      ]);
+
+      var ccNewRow = ccSheet.getLastRow();
+      var rowRange = ccSheet.getRange(ccNewRow, 1, 1, 15);
+      rowRange.setBackground("#ffffff").setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle");
+      ccSheet.setRowHeight(ccNewRow, 30);
+
+      // Căn chỉnh chuẩn từng cột
+      ccSheet.getRange(ccNewRow, 1).setHorizontalAlignment("center");
+      ccSheet.getRange(ccNewRow, 2).setHorizontalAlignment("center");
+      ccSheet.getRange(ccNewRow, 4).setHorizontalAlignment("center").setFontWeight("bold");
+      ccSheet.getRange(ccNewRow, 5).setHorizontalAlignment("center");
+      ccSheet.getRange(ccNewRow, 7).setHorizontalAlignment("center").setFontWeight("bold");
+      ccSheet.getRange(ccNewRow, 8).setHorizontalAlignment("center").setFontWeight("bold").setFontColor("#1d4ed8");
+      ccSheet.getRange(ccNewRow, 13).setHorizontalAlignment("center");
+      ccSheet.getRange(ccNewRow, 15).setHorizontalAlignment("center").setFontWeight("bold").setFontColor("#b45309");
+
+      // Tô màu tự động cột Độ lệch để Giáo viên phát hiện ngay ca sai lệch
+      var diffRange = ccSheet.getRange(ccNewRow, 9);
+      diffRange.setHorizontalAlignment("center").setFontWeight("bold");
+      if (sysLookup.found) {
+        if (diffCell === 0) {
+          diffRange.setBackground("#ecfdf5").setFontColor("#047857"); // Khớp tuyệt đối: xanh lá
+        } else if (diffCell < 0) {
+          diffRange.setBackground("#fef2f2").setFontColor("#b91c1c"); // Thực tế THẤP hơn khai báo: đỏ cảnh báo
+        } else {
+          diffRange.setBackground("#fffbeb").setFontColor("#b45309"); // Thực tế CAO hơn hệ thống: vàng hổ phách
+        }
+      }
+
+      if (evidenceLink === "Không đính kèm ảnh") {
+        ccSheet.getRange(ccNewRow, 11).setFontColor("#94a3b8").setFontStyle("italic");
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "Đã ghi nhận kết quả kiểm tra chéo cho học sinh " + targetName + " (" + targetLop + ")!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
