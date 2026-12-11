@@ -1315,6 +1315,43 @@
             <div id="lockSyncStatusBox" class="hidden text-[11px] text-center py-1.5 px-2.5 rounded-lg font-medium"></div>
           </div>
 
+          <!-- QUẢN LÝ ẨN / HIỆN CỘT ĐIỂM HIỂN THỊ CHO HỌC SINH (KẾT HỢP CẢ 3 CƠ CHẾ) -->
+          <div class="p-3 bg-slate-950/80 border border-sky-700/50 rounded-2xl">
+            <div class="flex items-center justify-between cursor-pointer" onclick="toggleScoreColumnsSection()">
+              <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                <i data-lucide="columns-3" class="w-3.5 h-3.5 text-sky-400"></i> Quản Lý Cột Điểm Cho Học Sinh Xem
+              </span>
+              <i id="scoreColumnsChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </div>
+
+            <div id="scoreColumnsBody" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+              <div class="p-2.5 rounded-xl bg-sky-950/50 border border-sky-700/40 text-[11px] text-sky-200/90 leading-relaxed">
+                <strong>Không cần xóa cột trên Trang tính:</strong> Gạt công tắc bên dưới để chọn cột nào Học sinh được xem (Giáo viên luôn thấy đủ 100%). Hệ thống cũng tự động ẩn cột đang <strong>Ẩn cột (Hide)</strong> trên Google Trang tính hoặc tiêu đề có <code>_</code>, <code>[Ẩn]</code>, <code>(Nháp)</code>.
+              </div>
+
+              <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="loadScoreColumnsConfig()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  <span>Quét lại cột</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="setAllScoreColumnsHidden(false)" class="px-2.5 py-1.5 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/70 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                    Hiện tất cả
+                  </button>
+                  <button type="button" onclick="setAllScoreColumnsHidden(true)" class="px-2.5 py-1.5 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800/70 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                    Ẩn tất cả
+                  </button>
+                </div>
+              </div>
+
+              <div id="scoreColumnsListContainer" class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                <div class="text-[11px] text-slate-400 italic py-4 text-center">Bấm "Quét lại cột" để tải danh sách các cột điểm từ Google Trang tính...</div>
+              </div>
+
+              <div id="colVisibilitySyncStatus" class="hidden text-[11px] text-center py-1.5 px-2.5 rounded-lg font-medium"></div>
+            </div>
+          </div>
+
           <!-- CẤU HÌNH THÔNG BÁO GMAIL VỀ ĐIỆN THOẠI (PHƯƠNG ÁN 1 - KHÉP KÍN TRONG GOOGLE) -->
           <div class="p-3 bg-slate-950/80 border border-teal-700/50 rounded-2xl">
             <div class="flex items-center justify-between cursor-pointer" onclick="toggleGmailNotifySection()">
@@ -2672,6 +2709,153 @@
       }
     }
 
+    // =========================================================================
+    // QUẢN LÝ ẨN / HIỆN TỪNG CỘT ĐIỂM ĐỐI VỚI HỌC SINH (CHỈ GIÁO VIÊN)
+    // =========================================================================
+    let discoveredScoreColumns = [];
+    let hiddenScoreColumnsList = [];
+
+    function toggleScoreColumnsSection() {
+      const body = document.getElementById('scoreColumnsBody');
+      const chevron = document.getElementById('scoreColumnsChevron');
+      if (!body || !chevron) return;
+      body.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+      if (!body.classList.contains('hidden')) {
+        loadScoreColumnsConfig();
+      }
+    }
+
+    function setColVisibilityStatus(type, text) {
+      const box = document.getElementById('colVisibilitySyncStatus');
+      if (!box) return;
+      const styles = {
+        loading: 'bg-indigo-950/90 text-indigo-300 border border-indigo-700/70',
+        success: 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/70',
+        error: 'bg-rose-950/90 text-rose-300 border border-rose-700/70'
+      };
+      box.classList.remove('hidden');
+      box.className = `text-[11px] text-center py-1.5 px-2.5 rounded-lg font-medium ${styles[type] || styles.loading}`;
+      box.innerText = text;
+    }
+
+    async function loadScoreColumnsConfig() {
+      if (!currentUser || !isTeacherUser(currentUser.email)) return;
+      const listEl = document.getElementById('scoreColumnsListContainer');
+      if (listEl) {
+        listEl.innerHTML = `<div class="text-[11px] text-sky-300 italic py-4 text-center flex items-center justify-center gap-1.5"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Đang quét các cột điểm từ Google Trang tính...</span></div>`;
+        lucide.createIcons();
+      }
+      try {
+        const res = await fetch(`${getScriptUrl()}?action=get_score_columns&email=${encodeURIComponent(currentUser.email)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === 'success' && Array.isArray(data.columns)) {
+          discoveredScoreColumns = data.columns;
+          hiddenScoreColumnsList = Array.isArray(data.hiddenColumns) ? data.hiddenColumns.slice() : [];
+          renderScoreColumnsList();
+        } else {
+          if (listEl) listEl.innerHTML = `<div class="text-[11px] text-rose-400 py-3 text-center">${escapeHtmlSafe(data?.message || 'Không thể tải danh sách cột điểm. Vui lòng kiểm tra bản triển khai Apps Script mới nhất.')}</div>`;
+        }
+      } catch (err) {
+        if (listEl) listEl.innerHTML = `<div class="text-[11px] text-rose-400 py-3 text-center">Lỗi mạng khi quét danh sách cột điểm!</div>`;
+      }
+    }
+
+    function renderScoreColumnsList() {
+      const listEl = document.getElementById('scoreColumnsListContainer');
+      if (!listEl) return;
+
+      if (!discoveredScoreColumns || discoveredScoreColumns.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-4 text-center">Chưa tìm thấy cột điểm nào trên các trang lớp.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      discoveredScoreColumns.forEach(col => {
+        const isHiddenPanel = hiddenScoreColumnsList.includes(col.key);
+        const isHiddenSheet = !!col.hiddenBySheetAll;
+        const isHiddenPrefix = !!col.hiddenByPrefix;
+        const isPartiallyHiddenSheet = !isHiddenSheet && Array.isArray(col.hiddenInClasses) && col.hiddenInClasses.length > 0;
+
+        const tags = [];
+        tags.push(`<span class="text-[10px] text-slate-400">${col.classes.length} lớp</span>`);
+        if (isHiddenPrefix) {
+          tags.push(`<span class="text-[10px] bg-amber-950/80 text-amber-300 px-1.5 py-0.5 rounded border border-amber-700/60">Ký hiệu Nháp/Ẩn</span>`);
+        }
+        if (isHiddenSheet) {
+          tags.push(`<span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-600">Đang ẩn trên Trang tính</span>`);
+        } else if (isPartiallyHiddenSheet) {
+          tags.push(`<span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-600">Ẩn trên Trang tính: ${escapeHtmlSafe(col.hiddenInClasses.join(', '))}</span>`);
+        }
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${isHiddenPanel || isHiddenPrefix || isHiddenSheet ? 'bg-slate-900/50 border-rose-900/50' : 'bg-slate-900/90 border-slate-800'}`;
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold ${isHiddenPanel ? 'text-slate-400 line-through' : 'text-slate-100'} truncate" title="${escapeHtmlSafe(col.name)}">${escapeHtmlSafe(col.name)}</div>
+            <div class="flex flex-wrap items-center gap-1 mt-1">${tags.join('')}</div>
+          </div>
+          <button
+            type="button"
+            onclick="toggleSingleScoreColumn(${JSON.stringify(col.key).replace(/"/g, '&quot;')})"
+            class="flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer ${isHiddenPanel ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}"
+          >
+            <i data-lucide="${isHiddenPanel ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+            <span>${isHiddenPanel ? 'Đang Ẩn HS' : 'Đang Hiện'}</span>
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    async function toggleSingleScoreColumn(colKey) {
+      if (!verifyTeacherForGlobalLock()) return;
+      const idx = hiddenScoreColumnsList.indexOf(colKey);
+      if (idx === -1) {
+        hiddenScoreColumnsList.push(colKey);
+      } else {
+        hiddenScoreColumnsList.splice(idx, 1);
+      }
+      renderScoreColumnsList();
+      await syncHiddenScoreColumnsToServer();
+    }
+
+    async function setAllScoreColumnsHidden(hideAll) {
+      if (!verifyTeacherForGlobalLock()) return;
+      if (hideAll) {
+        hiddenScoreColumnsList = discoveredScoreColumns.map(c => c.key);
+      } else {
+        hiddenScoreColumnsList = [];
+      }
+      renderScoreColumnsList();
+      await syncHiddenScoreColumnsToServer();
+    }
+
+    async function syncHiddenScoreColumnsToServer() {
+      if (!currentUser || !isTeacherUser(currentUser.email)) return;
+      setColVisibilityStatus('loading', '⏳ Đang đồng bộ cấu hình ẩn/hiện cột điểm...');
+      try {
+        await fetch(getScriptUrl(), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_hidden_columns',
+            email: currentUser.email,
+            hiddenColumns: hiddenScoreColumnsList
+          })
+        });
+        setColVisibilityStatus('success', `✅ Đã lưu! Hiện có ${hiddenScoreColumnsList.length} cột đang tắt đối với Học sinh.`);
+        if (activeTab === 'xemdiem') {
+          setTimeout(() => loadMyScores(), 700);
+        }
+      } catch (err) {
+        setColVisibilityStatus('error', '❌ Lỗi mạng khi lưu cấu hình cột điểm!');
+      }
+    }
+
     function setNotifyStatusBox(type, text) {
       const box = document.getElementById('notifySyncStatusBox');
       if (!box) return;
@@ -3603,11 +3787,16 @@
                </div>`
             : '';
 
+          const hiddenBadgeHtml = (isTeacher && item.hiddenFromStudent)
+            ? `<span title="${escapeHtmlSafe(item.hiddenReason || 'Đang ẩn với học sinh')}" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/90 text-rose-300 border border-rose-700/70 flex-shrink-0"><i data-lucide="eye-off" class="w-3 h-3"></i> Đang ẩn với HS</span>`
+            : '';
+
           card.innerHTML = `
             <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2 truncate">
+              <div class="flex items-center gap-2 min-w-0">
                 <div class="w-2 h-2 rounded-full ${dotClass} flex-shrink-0"></div>
                 <strong class="text-white text-xs sm:text-sm font-semibold truncate">${item.category || item.scoreType}</strong>
+                ${hiddenBadgeHtml}
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
                 <span class="text-xs text-slate-400 font-medium">Điểm:</span>

@@ -98,6 +98,166 @@ function saveLockConfig(cfg) {
 }
 
 // =========================================================================
+// QUẢN LÝ ẨN / HIỆN CỘT ĐIỂM ĐỐI VỚI HỌC SINH (KẾT HỢP CẢ 3 CƠ CHẾ)
+// 1. Cột đang bị Ẩn cột (Hide column) trên Google Trang tính
+// 2. Cột có tiêu đề chứa [Ẩn], (Ẩn), [Nháp], (Nháp) hoặc bắt đầu bằng dấu _
+// 3. Công tắc Bật / Tắt từng cột trong Bảng Điều Khiển Giáo Viên trên Web App
+// =========================================================================
+
+/**
+ * ĐỌC DANH SÁCH TÊN CỘT ĐANG BỊ TẮT HIỂN THỊ TỪ BẢNG ĐIỀU KHIỂN GIÁO VIÊN
+ */
+function getHiddenColumnsConfig() {
+  var defaultCfg = {
+    hiddenColumns: [],
+    updatedAt: "",
+    updatedBy: ""
+  };
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty("HIDDEN_SCORE_COLUMNS_JSON");
+    if (!raw) return defaultCfg;
+    var parsed = JSON.parse(raw);
+    var arr = Array.isArray(parsed.hiddenColumns)
+      ? parsed.hiddenColumns.map(function(s) { return String(s || "").trim().toLowerCase(); }).filter(Boolean)
+      : [];
+    return {
+      hiddenColumns: arr,
+      updatedAt: parsed.updatedAt || "",
+      updatedBy: parsed.updatedBy || ""
+    };
+  } catch (e) {
+    return defaultCfg;
+  }
+}
+
+/**
+ * LƯU DANH SÁCH TÊN CỘT ĐANG ẨN ĐỐI VỚI HỌC SINH
+ */
+function saveHiddenColumnsConfig(hiddenList, updatedBy, timestamp) {
+  var normalized = [];
+  if (Array.isArray(hiddenList)) {
+    for (var i = 0; i < hiddenList.length; i++) {
+      var k = String(hiddenList[i] || "").trim().toLowerCase();
+      if (k && normalized.indexOf(k) === -1) {
+        normalized.push(k);
+      }
+    }
+  }
+  var toSave = {
+    hiddenColumns: normalized,
+    updatedAt: timestamp || new Date().toLocaleString("vi-VN"),
+    updatedBy: updatedBy || ""
+  };
+  PropertiesService.getScriptProperties().setProperty("HIDDEN_SCORE_COLUMNS_JSON", JSON.stringify(toSave));
+  return toSave;
+}
+
+/**
+ * KIỂM TRA TIÊU ĐỀ CỘT CÓ ĐÁNH DẤU ẨN / NHÁP HAY KHÔNG (PHƯƠNG ÁN 2)
+ */
+function isColumnMarkedHiddenByName(colTitle) {
+  var raw = String(colTitle || "").trim();
+  if (!raw) return true;
+  if (raw.charAt(0) === "_") return true;
+  var lower = raw.toLowerCase();
+  return lower.indexOf("[ẩn]") !== -1 ||
+         lower.indexOf("(ẩn)") !== -1 ||
+         lower.indexOf("[nháp]") !== -1 ||
+         lower.indexOf("(nháp)") !== -1 ||
+         lower.indexOf("[an]") !== -1 ||
+         lower.indexOf("(an)") !== -1 ||
+         lower.indexOf("[nhap]") !== -1 ||
+         lower.indexOf("(nhap)") !== -1;
+}
+
+/**
+ * NHẬN DIỆN TRANG TÍNH TỔNG HỢP CỦA MỘT LỚP (CÓ CỘT A = STT, CỘT B = LỚP)
+ */
+function isClassSummarySheet(sheet) {
+  if (!sheet) return false;
+  var name = sheet.getName();
+  if (name === SHEET_NAME_SCORES || name === SHEET_NAME_ACCOUNTS || name === SHEET_NAME_FEEDBACK || name === SHEET_NAME_CROSS_CHECK) {
+    return false;
+  }
+  if (sheet.getLastRow() < 1 || sheet.getLastColumn() < 4) return false;
+  var firstRow = sheet.getRange(1, 1, 1, 3).getValues()[0];
+  var c1 = String(firstRow[0] || "").trim().toLowerCase();
+  var c2 = String(firstRow[1] || "").trim().toLowerCase();
+  return (c1 === "stt" && (c2 === "lớp" || c2 === "lop"));
+}
+
+/**
+ * QUÉT TOÀN BỘ CÁC CỘT ĐIỂM HIỆN CÓ TRÊN TẤT CẢ CÁC TRANG LỚP
+ */
+function scanAllScoreColumns() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheets = ss.getSheets();
+  var hiddenCfg = getHiddenColumnsConfig();
+  var hiddenSet = hiddenCfg.hiddenColumns;
+
+  var colMap = {};
+  var orderedKeys = [];
+
+  for (var s = 0; s < sheets.length; s++) {
+    var sh = sheets[s];
+    if (!isClassSummarySheet(sh)) continue;
+
+    var className = sh.getName();
+    var numCols = sh.getLastColumn();
+    var headers = sh.getRange(1, 1, 1, numCols).getValues()[0];
+
+    for (var c = 3; c < numCols; c++) {
+      var colTitle = String(headers[c] || "").trim();
+      var lowerTitle = colTitle.toLowerCase();
+
+      if (!colTitle || lowerTitle.indexOf("email") !== -1 || lowerTitle.indexOf("tài khoản") !== -1 || lowerTitle.indexOf("tai khoan") !== -1) {
+        continue;
+      }
+      if (lowerTitle.indexOf("ghi chú") !== -1 || lowerTitle.indexOf("nhận xét") !== -1 || lowerTitle.indexOf("lời dặn") !== -1 || lowerTitle.indexOf("dặn dò") !== -1) {
+        continue;
+      }
+
+      var isHiddenInSheet = false;
+      try {
+        isHiddenInSheet = sh.isColumnHiddenByUser(c + 1);
+      } catch (e) {}
+
+      if (!colMap[lowerTitle]) {
+        colMap[lowerTitle] = {
+          name: colTitle,
+          key: lowerTitle,
+          classes: [],
+          hiddenInClasses: [],
+          hiddenByPanel: hiddenSet.indexOf(lowerTitle) !== -1,
+          hiddenByPrefix: isColumnMarkedHiddenByName(colTitle)
+        };
+        orderedKeys.push(lowerTitle);
+      }
+
+      if (colMap[lowerTitle].classes.indexOf(className) === -1) {
+        colMap[lowerTitle].classes.push(className);
+      }
+      if (isHiddenInSheet && colMap[lowerTitle].hiddenInClasses.indexOf(className) === -1) {
+        colMap[lowerTitle].hiddenInClasses.push(className);
+      }
+    }
+  }
+
+  var result = [];
+  for (var i = 0; i < orderedKeys.length; i++) {
+    var item = colMap[orderedKeys[i]];
+    item.hiddenBySheetAll = item.classes.length > 0 && item.hiddenInClasses.length === item.classes.length;
+    result.push(item);
+  }
+
+  return {
+    columns: result,
+    hiddenColumns: hiddenSet,
+    updatedAt: hiddenCfg.updatedAt
+  };
+}
+
+// =========================================================================
 // HỆ THỐNG THÔNG BÁO QUA GMAIL (PHƯƠNG ÁN 1 - KHÉP KÍN 100% TRONG GOOGLE)
 // 1. Gửi Gmail tức thì khi có Phản hồi/Thắc mắc mới từ học sinh
 // 2. Gửi 1 Gmail tổng hợp cuối ngày toàn bộ lượt học sinh nhập điểm & KT chéo
@@ -840,6 +1000,24 @@ function doGet(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // 0c. Quét danh sách các cột điểm hiện có trên các trang lớp để Giáo viên bật/tắt (CHỈ GIÁO VIÊN)
+    if (action === "get_score_columns") {
+      var reqTeacherEmailCols = (e.parameter.email || "").trim().toLowerCase();
+      if (!isTeacherEmail(reqTeacherEmailCols)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Từ chối truy cập! Chỉ tài khoản Giáo viên mới có quyền quản lý cột điểm."
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var scanned = scanAllScoreColumns();
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        columns: scanned.columns,
+        hiddenColumns: scanned.hiddenColumns,
+        updatedAt: scanned.updatedAt
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var accSheet = getOrCreateAccountsSheet();
     var lastRow = accSheet.getLastRow();
     var accounts = [];
@@ -929,6 +1107,9 @@ function doGet(e) {
         if (targetRowIndex !== -1) {
           var targetRow = allValues[targetRowIndex];
           studentFoundName = String(targetRow[2] || "").trim(); // Cột C: Họ và tên
+          var isRequesterTeacher = isTeacherEmail(queryEmail);
+          var hiddenColsCfg = getHiddenColumnsConfig();
+          var hiddenColsSet = hiddenColsCfg.hiddenColumns;
 
           // Duyệt tự động từ Cột D (index 3) đến hết cột cuối cùng bên phải
           for (var c = 3; c < numCols; c++) {
@@ -941,11 +1122,28 @@ function doGet(e) {
               continue;
             }
 
-            // Nếu là cột Ghi chú / Nhận xét của Thầy
+            // Kiểm tra 3 cơ chế ẩn cột đối với học sinh (KHÔNG xóa dữ liệu gốc)
+            var isHiddenInSheet = false;
+            try {
+              isHiddenInSheet = classSheet.isColumnHiddenByUser(c + 1);
+            } catch (he) {}
+            var isHiddenByMarker = isColumnMarkedHiddenByName(colTitle);
+            var isHiddenByPanel = hiddenColsSet.indexOf(lowerTitle) !== -1;
+            var isHiddenFromStudent = isHiddenInSheet || isHiddenByMarker || isHiddenByPanel;
+
+            // Nếu là cột Ghi chú / Nhận xét của Thầy (nếu cột nhận xét cũng bị ẩn với HS thì bỏ qua cho HS)
             if (lowerTitle.includes("ghi chú") || lowerTitle.includes("nhận xét") || lowerTitle.includes("lời dặn") || lowerTitle.includes("dặn dò")) {
+              if (!isRequesterTeacher && (isHiddenInSheet || isHiddenByMarker)) {
+                continue;
+              }
               if (colVal !== undefined && colVal !== null && String(colVal).trim() !== "") {
                 studentFoundNote += (studentFoundNote ? " | " : "") + String(colVal).trim();
               }
+              continue;
+            }
+
+            // BẢO MẬT PHÍA MÁY CHỦ: Nếu cột đang ẩn -> Tuyệt đối không gửi dữ liệu về cho Học sinh
+            if (!isRequesterTeacher && isHiddenFromStudent) {
               continue;
             }
 
@@ -957,6 +1155,11 @@ function doGet(e) {
                 displayScore = String(colVal).replace(/\./g, ",");
               }
 
+              var hiddenReasons = [];
+              if (isHiddenByPanel) hiddenReasons.push("Đang tắt trên Bảng điều khiển");
+              if (isHiddenInSheet) hiddenReasons.push("Đang ẩn cột trên Trang tính");
+              if (isHiddenByMarker) hiddenReasons.push("Có ký hiệu nháp/ẩn ở tiêu đề");
+
               myScores.push({
                 time: "Đã tổng hợp",
                 lop: queryLop,
@@ -965,7 +1168,9 @@ function doGet(e) {
                 scoreType: colTitle,
                 category: colTitle,
                 score: displayScore,
-                note: ""
+                note: "",
+                hiddenFromStudent: isHiddenFromStudent,
+                hiddenReason: hiddenReasons.join(" • ")
               });
             }
           }
@@ -1140,6 +1345,25 @@ function doPost(e) {
         status: "success",
         locks: savedCfg,
         message: "Đã đồng bộ trạng thái khóa nhập điểm tới toàn bộ học sinh!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // TRƯỜNG HỢP: GIÁO VIÊN CẬP NHẬT DANH SÁCH CỘT ĐIỂM ẨN/HIỆN ĐỐI VỚI HỌC SINH
+    if (payload.action === "update_hidden_columns") {
+      var reqEmailCols = String(payload.email || "").trim().toLowerCase();
+      if (!isTeacherEmail(reqEmailCols)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Từ chối truy cập! Chỉ tài khoản Giáo viên mới có quyền ẩn/hiện cột điểm."
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var savedHidden = saveHiddenColumnsConfig(payload.hiddenColumns || [], reqEmailCols, timestamp);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        hiddenColumns: savedHidden.hiddenColumns,
+        updatedAt: savedHidden.updatedAt,
+        message: "Đã đồng bộ cấu hình ẩn/hiện cột điểm đối với học sinh!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
