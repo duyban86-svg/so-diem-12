@@ -246,9 +246,9 @@
       </button>
     </div>
 
-    <!-- MÀN HÌNH KHÓA TOÀN BỘ ỨNG DỤNG (CHẾ ĐỘ LÀM ĐIỂM — CHẶN TẤT CẢ KỂ CẢ XEM ĐIỂM ĐỐI VỚI HỌC SINH) -->
+    <!-- MÀN HÌNH KHÓA TOÀN BỘ ỨNG DỤNG (CHẾ ĐỘ LÀM ĐIỂM — CHẶN TẤT CẢ KỂ CẢ ĐĂNG NHẬP & XEM ĐIỂM ĐỐI VỚI HỌC SINH) -->
     <div id="fullAppLockScreen" class="hidden mt-6 p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-rose-950/95 via-slate-950 to-amber-950/80 border-2 border-rose-500/60 shadow-2xl text-center space-y-5 relative z-20">
-      <div class="w-20 h-20 mx-auto rounded-3xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-950/60 animate-pulse">
+      <div onclick="handleSecretTeacherUnlockTap()" class="w-20 h-20 mx-auto rounded-3xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-950/60 animate-pulse select-none">
         <i data-lucide="shield-off" class="w-10 h-10"></i>
       </div>
       <div class="space-y-2 max-w-xl mx-auto">
@@ -278,7 +278,7 @@
       </div>
 
       <p class="text-[11px] text-slate-400 italic pt-2 border-t border-slate-800/80 max-w-lg mx-auto">
-        Lưu ý: Mọi chức năng (nhập điểm, kiểm tra chéo, xem điểm cá nhân và gửi phản hồi) đều tạm đóng cho đến khi Giáo viên hoàn tất làm điểm. Nếu là Giáo viên, vui lòng đăng nhập bằng tài khoản quản trị ở thanh phía trên để sử dụng toàn quyền.
+        Lưu ý: Mọi chức năng (đăng nhập, nhập điểm, kiểm tra chéo, xem điểm cá nhân và gửi phản hồi) đều tạm đóng cho đến khi Giáo viên hoàn tất làm điểm và mở khóa lại hệ thống.
       </p>
     </div>
 
@@ -1521,6 +1521,24 @@
     };
     let lastLockFetchTime = 0;
     let ccCompressedImageBase64 = "";
+    // Cửa bí mật để Giáo viên đăng nhập từ thiết bị lạ khi đang bật Khóa Toàn Bộ (?gv=1 hoặc chạm 5 lần biểu tượng khiên khóa)
+    let teacherLoginRevealOverride = new URLSearchParams(window.location.search).get('gv') === '1';
+    let secretLockTapCount = 0;
+    let secretLockTapTimer = null;
+
+    function handleSecretTeacherUnlockTap() {
+      secretLockTapCount++;
+      clearTimeout(secretLockTapTimer);
+      if (secretLockTapCount >= 5) {
+        secretLockTapCount = 0;
+        teacherLoginRevealOverride = true;
+        updateAllLockUI();
+        const authBox = document.getElementById('authContainer');
+        if (authBox) authBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        secretLockTapTimer = setTimeout(() => { secretLockTapCount = 0; }, 2500);
+      }
+    }
 
     let activeTab = 'tuan';
     let currentNhomClass = '12A08';
@@ -2167,7 +2185,8 @@
       const allLocked = lockedCount === 3;
       const isCcLocked = !!lockStates.kiemtracheo;
 
-      // 0. KHÓA TOÀN BỘ ỨNG DỤNG (CHẾ ĐỘ LÀM ĐIỂM — CHẶN TẤT CẢ KỂ CẢ XEM ĐIỂM VỚI HỌC SINH)
+      // 0. KHÓA TOÀN BỘ ỨNG DỤNG (CHẾ ĐỘ LÀM ĐIỂM — CHẶN TẤT CẢ KỂ CẢ ĐĂNG NHẬP & XEM ĐIỂM VỚI HỌC SINH)
+      const authContainer = document.getElementById('authContainer');
       const fullLockScreen = document.getElementById('fullAppLockScreen');
       const fullLockMsgEl = document.getElementById('fullAppLockMessageText');
       const fullLockTimeEl = document.getElementById('fullAppLockTimeText');
@@ -2188,7 +2207,14 @@
       }
 
       if (!isTeacher && isFullLocked) {
-        // Ẩn toàn bộ nội dung chính (kể cả Điểm Của Tôi & Lịch sử) đối với Học sinh
+        // Ẩn toàn bộ nội dung chính + thanh đăng nhập Google đối với Học sinh
+        if (authContainer) {
+          if (teacherLoginRevealOverride) {
+            authContainer.classList.remove('hidden');
+          } else {
+            authContainer.classList.add('hidden');
+          }
+        }
         if (mainTabsBar) mainTabsBar.classList.add('hidden');
         if (formsContainer) formsContainer.classList.add('hidden');
         if (recentHistorySection) recentHistorySection.classList.add('hidden');
@@ -2203,6 +2229,8 @@
           }
         }
       } else {
+        if (isTeacher) teacherLoginRevealOverride = false;
+        if (authContainer) authContainer.classList.remove('hidden');
         if (fullLockScreen) fullLockScreen.classList.add('hidden');
         if (mainTabsBar) mainTabsBar.classList.remove('hidden');
         if (formsContainer) formsContainer.classList.remove('hidden');
