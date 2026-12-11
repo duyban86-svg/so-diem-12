@@ -17,6 +17,7 @@ var SHEET_NAME_CROSS_CHECK = "KiemTraCheo";
 var DRIVE_FOLDER_CROSS_CHECK = "MinhChung_KiemTraCheo";
 var PRIMARY_TEACHER_EMAIL = "duyban86@gmail.com";
 var DEFAULT_LOCK_MESSAGE = "Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.";
+var DEFAULT_FULL_LOCK_MESSAGE = "Giáo viên đang trong quá trình làm điểm và hoàn thiện sổ điểm. Toàn bộ hệ thống (bao gồm nhập điểm, kiểm tra chéo, xem điểm cá nhân và phản hồi) hiện đang tạm khóa. Các em vui lòng quay lại sau khi có thông báo mở khóa của Giáo viên.";
 
 /**
  * LẤY DANH SÁCH EMAIL GIÁO VIÊN PHỤ (ĐƯỢC LƯU TRONG SCRIPT PROPERTIES)
@@ -46,6 +47,8 @@ function isTeacherEmail(email) {
  */
 function getLockConfig() {
   var defaultCfg = {
+    fullLock: false,
+    fullLockMessage: DEFAULT_FULL_LOCK_MESSAGE,
     tuan: false,
     kiemtra: false,
     nhom: false,
@@ -59,6 +62,8 @@ function getLockConfig() {
     if (!raw) return defaultCfg;
     var parsed = JSON.parse(raw);
     return {
+      fullLock: !!parsed.fullLock,
+      fullLockMessage: (parsed.fullLockMessage && String(parsed.fullLockMessage).trim()) ? String(parsed.fullLockMessage).trim() : DEFAULT_FULL_LOCK_MESSAGE,
       tuan: !!parsed.tuan,
       kiemtra: !!parsed.kiemtra,
       nhom: !!parsed.nhom,
@@ -78,6 +83,8 @@ function getLockConfig() {
 function saveLockConfig(cfg) {
   var current = getLockConfig();
   var toSave = {
+    fullLock: (cfg.fullLock === undefined) ? current.fullLock : !!cfg.fullLock,
+    fullLockMessage: (cfg.fullLockMessage && String(cfg.fullLockMessage).trim()) ? String(cfg.fullLockMessage).trim() : (current.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE),
     tuan: !!cfg.tuan,
     kiemtra: !!cfg.kiemtra,
     nhom: !!cfg.nhom,
@@ -871,6 +878,19 @@ function doGet(e) {
       var queryLop = (e.parameter.lop || "").trim();
       var queryStt = (e.parameter.stt || "").trim();
 
+      // KIỂM TRA KHÓA TOÀN BỘ ỨNG DỤNG (KỂ CẢ XEM ĐIỂM CÁ NHÂN) — GIÁO VIÊN VẪN TOÀN QUYỀN
+      if (!isTeacherEmail(queryEmail)) {
+        var lockStateGet = getLockConfig();
+        if (lockStateGet.fullLock) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            locked: true,
+            fullLock: true,
+            message: lockStateGet.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+
       var ss = SpreadsheetApp.getActiveSpreadsheet();
       var myScores = [];
       var studentFoundName = "";
@@ -1012,7 +1032,20 @@ function doGet(e) {
       var queryEmail = (e.parameter.email || "").trim().toLowerCase();
       var queryLop = (e.parameter.lop || "").trim();
       var queryStt = (e.parameter.stt || "").trim();
-      var isTeacher = (e.parameter.is_teacher === "true");
+      var isTeacher = isTeacherEmail(queryEmail) || (e.parameter.is_teacher === "true" && isTeacherEmail(queryEmail));
+
+      // KIỂM TRA KHÓA TOÀN BỘ ỨNG DỤNG — CHẶN HỌC SINH KHI ĐANG LÀM ĐIỂM
+      if (!isTeacherEmail(queryEmail)) {
+        var lockStateFb = getLockConfig();
+        if (lockStateFb.fullLock) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            locked: true,
+            fullLock: true,
+            message: lockStateFb.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
 
       var fbSheet = getOrCreateFeedbackSheet();
       var lastRow = fbSheet.getLastRow();
@@ -1092,6 +1125,8 @@ function doPost(e) {
       }
 
       var savedCfg = saveLockConfig({
+        fullLock: (payload.fullLock === undefined) ? undefined : !!payload.fullLock,
+        fullLockMessage: payload.fullLockMessage || undefined,
         tuan: !!payload.tuan,
         kiemtra: !!payload.kiemtra,
         nhom: !!payload.nhom,
@@ -1113,14 +1148,17 @@ function doPost(e) {
       var reviewerEmail = String(payload.email || "").trim().toLowerCase();
       var isReviewerTeacher = isTeacherEmail(reviewerEmail);
 
-      // 1. Kiểm tra khóa mục Kiểm tra chéo (chỉ áp dụng cho Học sinh — Giáo viên luôn toàn quyền)
+      // 1. Kiểm tra khóa mục Kiểm tra chéo hoặc Khóa toàn bộ ứng dụng (chỉ áp dụng cho Học sinh — Giáo viên luôn toàn quyền)
       if (!isReviewerTeacher) {
         var ccLockCfg = getLockConfig();
-        if (ccLockCfg.kiemtracheo) {
+        if (ccLockCfg.fullLock || ccLockCfg.kiemtracheo) {
           return ContentService.createTextOutput(JSON.stringify({
             status: "error",
             locked: true,
-            message: "Mục Kiểm tra chéo hiện đang khóa đối với Học sinh! " + (ccLockCfg.message || DEFAULT_LOCK_MESSAGE)
+            fullLock: !!ccLockCfg.fullLock,
+            message: ccLockCfg.fullLock
+              ? (ccLockCfg.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE)
+              : ("Mục Kiểm tra chéo hiện đang khóa đối với Học sinh! " + (ccLockCfg.message || DEFAULT_LOCK_MESSAGE))
           })).setMimeType(ContentService.MimeType.JSON);
         }
       }
@@ -1320,6 +1358,19 @@ function doPost(e) {
     if (payload.action === "send_feedback") {
       var fbSheet = getOrCreateFeedbackSheet();
       var email = String(payload.email || "").trim().toLowerCase();
+
+      // Chặn gửi phản hồi nếu đang bật Khóa Toàn Bộ Ứng Dụng (trừ Giáo viên)
+      if (!isTeacherEmail(email)) {
+        var fbLockCfg = getLockConfig();
+        if (fbLockCfg.fullLock) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: "error",
+            locked: true,
+            fullLock: true,
+            message: fbLockCfg.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+      }
       var lop = String(payload.lop || "").trim();
       var stt = String(payload.stt || "").trim();
       var name = String(payload.name || "").trim();
@@ -1446,6 +1497,15 @@ function doPost(e) {
     // KIỂM TRA KHÓA NHẬP ĐIỂM TỪ MÁY CHỦ (CHỈ ÁP DỤNG CHO HỌC SINH — GIÁO VIÊN LUÔN CÓ TOÀN QUYỀN)
     if (!isSubmitterTeacherGlobal) {
       var lockCfg = getLockConfig();
+      if (lockCfg.fullLock) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          locked: true,
+          fullLock: true,
+          message: lockCfg.fullLockMessage || DEFAULT_FULL_LOCK_MESSAGE
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
       var isGroupSubmission = (payload.students && Array.isArray(payload.students) && payload.students.length > 0);
       var isWeeklySubmission = (!isGroupSubmission && payload.scoreType === "Điểm cộng theo tuần");
       var isBlockedByLock = false;
