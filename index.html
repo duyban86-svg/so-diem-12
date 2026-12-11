@@ -61,10 +61,11 @@
         </div>
       </div>
       
-      <!-- Nút Quản Lý Khóa Dành Cho Giáo Viên -->
+      <!-- Nút Quản Lý Dành Riêng Cho Giáo Viên (ẨN HOÀN TOÀN VỚI HỌC SINH) -->
       <button 
+        id="btnHeaderTeacherPanel"
         onclick="openTeacherModal()" 
-        class="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 bg-indigo-950/80 hover:bg-indigo-900/80 border border-indigo-500/40 rounded-xl text-xs font-bold text-indigo-300 hover:text-white transition cursor-pointer shadow-lg shadow-indigo-950/50"
+        class="hidden flex-shrink-0 items-center gap-1.5 px-4 py-2 bg-indigo-950/80 hover:bg-indigo-900/80 border border-indigo-500/40 rounded-xl text-xs font-bold text-indigo-300 hover:text-white transition cursor-pointer shadow-lg shadow-indigo-950/50"
       >
         <i data-lucide="shield-check" class="w-4 h-4 text-indigo-400"></i>
         <span>Bảng Điều Khiển Giáo Viên</span>
@@ -1169,7 +1170,7 @@
       </div>
     </div>
 
-    <!-- MODAL ĐIỀU KHIỂN KHÓA & ĐỔI MÃ PIN GIÁO VIÊN -->
+    <!-- MODAL BẢNG ĐIỀU KHIỂN GIÁO VIÊN (CHỈ HIỂN THỊ KHI XÁC THỰC TÀI KHOẢN GOOGLE GIÁO VIÊN) -->
     <div id="teacherModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
       <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
         
@@ -1177,30 +1178,14 @@
           <i data-lucide="shield-check" class="w-7 h-7"></i>
         </div>
         <h3 class="text-lg font-bold text-white text-center mb-1">BẢNG ĐIỀU KHIỂN GIÁO VIÊN</h3>
-        <p class="text-xs text-slate-400 text-center mb-4">Quản lý quyền nhập điểm & Cài đặt hệ thống</p>
+        <p class="text-xs text-slate-400 text-center mb-3">Quản lý quyền truy cập & Cài đặt hệ thống</p>
+
+        <div class="mb-4 p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-700/50 text-center text-[11px] text-emerald-300 font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Đã xác thực quyền quản trị Giáo viên qua Google</span>
+        </div>
 
         <div class="space-y-4">
-          <!-- Nhập mã PIN hiện tại -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-semibold text-slate-300">Mã PIN Giáo Viên</label>
-              <button 
-                type="button" 
-                onclick="resetTeacherPinDefault()" 
-                class="text-[11px] text-amber-400 hover:text-amber-300 underline cursor-pointer"
-                title="Khôi phục mã PIN về mặc định 123456"
-              >
-                Khôi phục về 123456
-              </button>
-            </div>
-            <input 
-              type="text" 
-              id="teacherPinInput" 
-              placeholder="Nhập mã PIN (Mặc định: 123456)..." 
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-center text-white font-mono tracking-widest text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            <p id="teacherPinHelpText" class="text-[11px] text-slate-400 mt-1 text-center italic"></p>
-          </div>
 
           <!-- KHÓA TOÀN BỘ ỨNG DỤNG (CHẾ ĐỘ LÀM ĐIỂM — CHẶN KỂ CẢ XEM ĐIỂM CỦA HỌC SINH) -->
           <div class="bg-gradient-to-br from-rose-950/80 via-slate-950 to-amber-950/40 border-2 border-rose-500/60 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
@@ -1452,38 +1437,6 @@
             </div>
           </div>
 
-          <!-- KHU VỰC ĐỔI MÃ PIN GIÁO VIÊN -->
-          <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-2xl">
-            <div class="flex items-center justify-between cursor-pointer" onclick="toggleChangePinSection()">
-              <span class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Đổi Mã PIN Giáo Viên
-              </span>
-              <i id="changePinChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
-            </div>
-            
-            <div id="changePinBody" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
-              <input 
-                type="password" 
-                id="newPinInput" 
-                placeholder="Nhập mã PIN mới..." 
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
-              />
-              <input 
-                type="password" 
-                id="confirmPinInput" 
-                placeholder="Xác nhận mã PIN mới..." 
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
-              />
-              <button 
-                type="button" 
-                onclick="handleChangePin()" 
-                class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-              >
-                Lưu Mã PIN Mới
-              </button>
-            </div>
-          </div>
-
           <!-- KHU VỰC CÀI ĐẶT LINK GOOGLE APPS SCRIPT -->
           <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-2xl">
             <div class="flex items-center justify-between cursor-pointer" onclick="toggleScriptUrlSection()">
@@ -1551,9 +1504,6 @@
     function getGoogleClientId() {
       return localStorage.getItem('app_google_client_id') || DEFAULT_GOOGLE_CLIENT_ID;
     }
-
-    // Mã PIN Giáo Viên (Mặc định: 123456)
-    let teacherPin = localStorage.getItem('app_teacher_pin') || '123456';
 
     const DEFAULT_LOCK_MESSAGE = "Giáo viên đang tạm khóa chức năng nhập điểm để tổng kết và rà soát sổ điểm. Học sinh vẫn có thể chuyển sang mục Xem Điểm Cá Nhân để tra cứu điểm và gửi phản hồi.";
     const DEFAULT_FULL_LOCK_MESSAGE = "Giáo viên đang trong quá trình làm điểm và hoàn thiện sổ điểm. Toàn bộ hệ thống (bao gồm nhập điểm, kiểm tra chéo, xem điểm cá nhân và phản hồi) hiện đang tạm khóa. Các em vui lòng quay lại sau khi có thông báo mở khóa của Giáo viên.";
@@ -2188,6 +2138,21 @@
       const isTeacher = !!(currentUser && isTeacherUser(currentUser.email));
       const isAuthBlocked = !isTeacher && (!currentUser || !boundStudent);
 
+      // Ẩn hoàn toàn nút Bảng Điều Khiển Giáo Viên & đóng hộp thoại quản trị đối với Học sinh
+      const headerTeacherBtn = document.getElementById('btnHeaderTeacherPanel');
+      if (headerTeacherBtn) {
+        if (isTeacher) {
+          headerTeacherBtn.classList.remove('hidden');
+          headerTeacherBtn.classList.add('flex');
+        } else {
+          headerTeacherBtn.classList.add('hidden');
+          headerTeacherBtn.classList.remove('flex');
+        }
+      }
+      if (!isTeacher && typeof closeTeacherModal === 'function') {
+        closeTeacherModal();
+      }
+
       const sectionNames = {
         tuan: 'MỤC 1 (ĐIỂM TUẦN)',
         kiemtra: 'MỤC 2 (ĐIỂM KIỂM TRA)',
@@ -2461,29 +2426,12 @@
     }
 
     function verifyTeacherPin() {
-      // 1. Nếu đã đăng nhập bằng tài khoản Giáo Viên -> Tự động miễn mã PIN
+      // Xác thực bảo mật 100% qua tài khoản Google Giáo viên (đã loại bỏ hoàn toàn mã PIN phía trình duyệt)
       if (currentUser && isTeacherUser(currentUser.email)) {
         return true;
       }
-
-      const pin = document.getElementById('teacherPinInput').value.trim();
-      // 2. Chấp nhận mã PIN hiện tại HOẶC mã PIN gốc 123456
-      if (pin === teacherPin || pin === '123456') {
-        return true;
-      }
-
-      alert("Sai mã PIN Giáo viên! Vui lòng thử lại hoặc bấm 'Khôi phục về 123456'.");
+      alert("Chỉ tài khoản Google Giáo viên mới có quyền thực hiện thao tác quản trị này!");
       return false;
-    }
-
-    function resetTeacherPinDefault() {
-      teacherPin = '123456';
-      localStorage.setItem('app_teacher_pin', '123456');
-      const input = document.getElementById('teacherPinInput');
-      if (input) input.value = '123456';
-      const helpText = document.getElementById('teacherPinHelpText');
-      if (helpText) helpText.innerHTML = `<span class="text-emerald-400 font-medium">✅ Đã khôi phục mã PIN về: <strong class="text-amber-300 font-mono">123456</strong></span>`;
-      alert("🎉 Đã đặt lại mã PIN Giáo viên về mặc định: 123456");
     }
 
     async function toggleSingleLock(key) {
@@ -2582,41 +2530,6 @@
       }
     }
 
-    function toggleChangePinSection() {
-      const body = document.getElementById('changePinBody');
-      const chevron = document.getElementById('changePinChevron');
-      body.classList.toggle('hidden');
-      chevron.classList.toggle('rotate-180');
-    }
-
-    function handleChangePin() {
-      if (!verifyTeacherPin()) return;
-
-      const newPin = document.getElementById('newPinInput').value.trim();
-      const confirmPin = document.getElementById('confirmPinInput').value.trim();
-
-      if (!newPin || newPin.length < 4) {
-        alert("Mã PIN mới phải có ít nhất 4 ký tự!");
-        return;
-      }
-
-      if (newPin !== confirmPin) {
-        alert("Xác nhận mã PIN mới không trùng khớp!");
-        return;
-      }
-
-      teacherPin = newPin;
-      localStorage.setItem('app_teacher_pin', newPin);
-      document.getElementById('teacherPinInput').value = newPin;
-      document.getElementById('newPinInput').value = '';
-      document.getElementById('confirmPinInput').value = '';
-      const helpText = document.getElementById('teacherPinHelpText');
-      if (helpText) helpText.innerHTML = `<span class="text-emerald-400 font-medium">Mã PIN mới là: <strong class="text-amber-300 font-mono">${newPin}</strong></span>`;
-      toggleChangePinSection();
-
-      alert("🎉 Đã đổi mã PIN Giáo viên thành công!");
-    }
-
     function toggleScriptUrlSection() {
       const body = document.getElementById('scriptUrlBody');
       const chevron = document.getElementById('scriptUrlChevron');
@@ -2696,16 +2609,9 @@
     }
 
     function openTeacherModal() {
-      const isTeacher = currentUser && isTeacherUser(currentUser.email);
-      const pinInput = document.getElementById('teacherPinInput');
-      const helpText = document.getElementById('teacherPinHelpText');
-
-      if (isTeacher) {
-        if (pinInput) pinInput.value = teacherPin;
-        if (helpText) helpText.innerHTML = `<span class="text-emerald-400 font-medium">👑 Đã nhận diện Giáo viên. Mã PIN hiện tại là: <strong class="text-amber-300 font-mono">${teacherPin}</strong></span>`;
-      } else {
-        if (pinInput) pinInput.value = '';
-        if (helpText) helpText.innerHTML = `Mã PIN mặc định là: <strong class="text-amber-300 font-mono">123456</strong>`;
+      const isTeacher = !!(currentUser && isTeacherUser(currentUser.email));
+      if (!isTeacher) {
+        return;
       }
 
       const scriptInput = document.getElementById('scriptUrlInput');
@@ -2722,9 +2628,7 @@
       if (notifyBox) notifyBox.classList.add('hidden');
       updateAllLockUI();
       fetchLockStatus(true);
-      if (isTeacher) {
-        loadGmailNotifyConfig();
-      }
+      loadGmailNotifyConfig();
       document.getElementById('teacherModal').classList.remove('hidden');
       document.getElementById('teacherModal').classList.add('flex');
       lucide.createIcons();
