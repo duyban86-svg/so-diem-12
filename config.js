@@ -1,6 +1,6 @@
 /**
  * =========================================================================
- * TỆP CẤU HÌNH ỨNG DỤNG SỔ ĐIỂM & ĐÁNH GIÁ (PHIÊN BẢN 2.0)
+ * TỆP CẤU HÌNH ỨNG DỤNG NHẬT KÍ ĐÁNH GIÁ THƯỜNG XUYÊN (PHIÊN BẢN 2.2)
  * -------------------------------------------------------------------------
  * Đồng nghiệp muốn nhân bản cho lớp của mình chỉ cần thay 5 thông số dưới đây
  * (không cần chỉnh sửa bất kỳ dòng mã nào trong index.html).
@@ -10,7 +10,7 @@
  */
 window.APP_CONFIG = {
   // 1. Tiêu đề ứng dụng & năm học hiển thị trên giao diện
-  appTitle: "HỆ THỐNG NHẬP ĐIỂM & ĐÁNH GIÁ",
+  appTitle: "NHẬT KÍ ĐÁNH GIÁ THƯỜNG XUYÊN",
   schoolYear: "Năm Học 2026-2027",
 
   // 2. Đường dẫn Web App của Google Apps Script (đuôi /exec)

@@ -11,7 +11,7 @@
  */
 window.APP_CONFIG = {
   // 1. Tiêu đề ứng dụng & năm học
-  appTitle: "HỆ THỐNG NHẬP ĐIỂM & ĐÁNH GIÁ",
+  appTitle: "NHẬT KÍ ĐÁNH GIÁ THƯỜNG XUYÊN",
   schoolYear: "Năm Học 2026-2027",
 
   // 2. Đường dẫn Web App Google Apps Script của Thầy/Cô (đuôi /exec)

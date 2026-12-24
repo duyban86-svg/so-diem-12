@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Sổ Điểm & Đánh Giá - Năm Học 2026-2027</title>
+  <title>Nhật Kí Đánh Giá Thường Xuyên - Năm Học 2026-2027</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -61,7 +61,7 @@
               NĂM HỌC 2026 - 2027
             </span>
           </div>
-          <h1 id="mainAppTitleHeading" class="text-xl sm:text-2xl font-extrabold text-white mt-1">HỆ THỐNG NHẬP ĐIỂM & ĐÁNH GIÁ</h1>
+          <h1 id="mainAppTitleHeading" class="text-xl sm:text-2xl font-extrabold text-white mt-1">NHẬT KÍ ĐÁNH GIÁ THƯỜNG XUYÊN</h1>
           <p class="text-xs sm:text-sm text-slate-400">Bắt buộc xác thực tài khoản Google • Khóa danh tính học sinh</p>
         </div>
       </div>
@@ -1704,7 +1704,7 @@
               type="text"
               id="colleagueTitleInput"
               maxlength="80"
-              placeholder="VD: SỔ ĐIỂM NGỮ VĂN - CÔ NGUYỄN LAN"
+              placeholder="VD: NHẬT KÍ ĐÁNH GIÁ NGỮ VĂN - CÔ NGUYỄN LAN"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </div>
@@ -1912,7 +1912,7 @@
     }
 
     function applyAppConfigToUI() {
-      const displayTitle = CUSTOM_URL_TITLE || APP_CFG.appTitle || 'HỆ THỐNG NHẬP ĐIỂM & ĐÁNH GIÁ';
+      const displayTitle = CUSTOM_URL_TITLE || APP_CFG.appTitle || 'NHẬT KÍ ĐÁNH GIÁ THƯỜNG XUYÊN';
       const yearLabel = APP_CFG.schoolYear || 'Năm Học 2026-2027';
       document.title = `${displayTitle} - ${yearLabel}`;
       const h1El = document.getElementById('mainAppTitleHeading');
